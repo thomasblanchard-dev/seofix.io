@@ -74,7 +74,7 @@
     "input-otp": "^1.4.2",
     "ioredis": "^5.9.2",
     "lodash": "^4.17.23",
-    "lucide-react": "^0.561.0",
+    "lucide-react": "^0.563.0",
     "markdown-to-jsx": "^7.7.17",
     "motion": "^12.34.0",
     "nanoid": "^5.1.6",
