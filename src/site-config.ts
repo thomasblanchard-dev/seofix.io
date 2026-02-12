@@ -1,16 +1,15 @@
 export const SiteConfig = {
-  title: "NOW.TS",
+  title: "SeoFix",
   description: "Collect and showcase powerful video and text testimonials",
-  prodUrl: "https://demo.nowts.app",
-  appId: "nowts",
-  domain: "demo.nowts.app",
+  prodUrl: "https://seofix.io",
+  appId: "seofix",
+  domain: "seofix.io",
   appIcon: "/images/icon.png",
   company: {
-    name: "NOW.TS LLC",
-    address: "421 Rue de Paris, France", // Remove if not needed
+    name: "SeoFix LLC",
   },
   brand: {
-    primary: "#007291", // You can adjust this to your brand color
+    primary: "#7e22ce", // You can adjust this to your brand color
   },
   team: {
     image: "https://melvynx.com/images/me/twitter-en.jpg",
@@ -30,6 +29,6 @@ export const SiteConfig = {
      * If enable, the user will be redirected to `/orgs` when he visits the landing page at `/`
      * The logic is located in middleware.ts
      */
-    enableLandingRedirection: true as boolean,
+    enableLandingRedirection: false as boolean,
   },
 };

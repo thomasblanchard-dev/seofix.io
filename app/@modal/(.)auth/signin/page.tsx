@@ -4,11 +4,13 @@ import { InterceptDialog } from "@/components/utils/intercept-dialog";
 import { SocialProviders } from "@/lib/auth";
 import { SiteConfig } from "@/site-config";
 import { SignInModal } from "./signin";
+import { DialogTitle } from "@radix-ui/react-dialog";
 
 export default function SignInDialogPage() {
   return (
     <InterceptDialog>
       <DialogContent className="bg-card">
+        <DialogTitle className="sr-only">Sign in</DialogTitle>
         <div className="flex flex-col items-center justify-center gap-1">
           <div className="mx-auto mt-4 flex flex-row items-center gap-2">
             <Avatar className="size-8 rounded-md">
