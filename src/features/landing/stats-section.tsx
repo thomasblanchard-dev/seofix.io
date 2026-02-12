@@ -12,24 +12,24 @@ type StatProps = {
 
 const stats: StatProps[] = [
   {
-    number: 476,
-    suffix: "K",
-    text: "Threads scheduled every month.",
-  },
-  {
-    number: 1.44,
-    suffix: "K",
-    text: "Users that use our platform.",
-  },
-  {
-    number: 1.5,
+    number: 2.4,
     suffix: "M+",
-    text: "Interactions with posts created by our users.",
+    text: "Pages audited across all websites",
   },
   {
-    number: 192,
-    suffix: "K",
-    text: "Users impacted by our published posts.",
+    number: 184,
+    suffix: "K+",
+    text: "SEO issues detected and fixed",
+  },
+  {
+    number: 47,
+    suffix: "%",
+    text: "Average traffic improvement in 3 months",
+  },
+  {
+    number: 2.8,
+    suffix: "x",
+    text: "Average improvement in SEO health scores",
   },
 ];
 

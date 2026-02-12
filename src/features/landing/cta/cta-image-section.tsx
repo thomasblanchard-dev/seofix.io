@@ -20,10 +20,10 @@ export const CTAImageSection = () => {
           variant="h2"
           className="text-center text-5xl font-extrabold"
         >
-          Start getting a lot of followers
+          Get more organic traffic
         </Typography>
         <Typography className="text-center font-bold">
-          By posting every day with Threader !
+          With better rankings and optimized content from SEOfix
         </Typography>
         <Link href="#pricing" className={buttonVariants({ size: "lg" })}>
           Get started

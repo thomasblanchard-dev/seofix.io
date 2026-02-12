@@ -16,9 +16,9 @@ export const Hero = () => {
               variant="h1"
               className="text-5xl font-semibold tracking-tight text-balance sm:text-7xl lg:text-7xl"
             >
-              Write the best content and Grow your{" "}
+              Audit your SEO, Fix your{" "}
               <span className="relative inline-block">
-                <span>business</span>
+                <span>rankings</span>
                 <CircleSvg className="fill-primary absolute inset-0" />
               </span>
             </Typography>
@@ -26,8 +26,8 @@ export const Hero = () => {
               variant="large"
               className="text-muted-foreground mt-8 text-lg font-medium text-pretty sm:text-xl/8"
             >
-              Build for Thread, create, schedule and publish your content to
-              your account with AI.
+              Automatically detect SEO issues, get AI-powered fixes, and
+              generate optimized content. No technical expertise needed.
             </Typography>
             <div className="mt-10 flex items-center justify-center gap-x-6">
               <Link

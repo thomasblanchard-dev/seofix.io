@@ -38,21 +38,21 @@ export default function HomePage() {
         reviews={[
           {
             image: "https://i.pravatar.cc/300?u=a1",
-            name: "Sophie",
-            review: `Threader **has completely transformed the way I manage my social media** content. The ability to schedule posts and use AI for content suggestions has saved me hours each week.`,
-            role: "Digital Marketer",
+            name: "Sarah",
+            review: `SEOfix **identified critical technical SEO issues on my site** that I didn't even know existed. **The automated fixes saved me weeks of work**, and my traffic increased by 45% within two months.`,
+            role: "SaaS Founder",
           },
           {
             image: "https://i.pravatar.cc/300?u=a2",
-            name: "Alex",
-            review: `Using Threader has significantly boosted my online engagement. **The analytics tool helps me understand what works**, allowing me to refine my strategy and grow my follower base.`,
-            role: "Social Media Influencer",
+            name: "Marcus",
+            review: `Finally, a tool that breaks down SEO into actionable steps. **The AI-generated content recommendations are spot-on**, and I've already improved my keyword rankings significantly.`,
+            role: "Agency Owner",
           },
           {
             image: "https://i.pravatar.cc/300?u=a3",
-            name: "Jordan",
-            review: `The ease of scheduling and the AI-generated content features are game-changers. **Threader's user-friendly interface** makes it perfect for anyone looking to enhance their online presence.`,
-            role: "Entrepreneur",
+            name: "Elena",
+            review: `I was struggling with orphan pages and broken links. **SEOfix's crawler found everything and gave me a clear roadmap to fix them.** My site health score jumped from 32 to 87.`,
+            role: "E-commerce Manager",
           },
         ]}
       />
@@ -61,9 +61,9 @@ export default function HomePage() {
 
       <ReviewSingle
         image="https://i.pravatar.cc/300?u=5"
-        name="Michel"
-        review={`Threader **has completely transformed** the way I manage my social media content. The ability to schedule posts and use AI for content suggestions **has saved me hours each week.**`}
-        role="Digital Marketer"
+        name="David Chen"
+        review={`SEOfix **completely changed how I approach SEO**. Instead of hiring an expensive agency, I now get professional-grade audits, prioritized fixes, and AI-generated content in minutes. **My rankings improved in weeks, not months.**`}
+        role="Small Business Owner"
         compagnyImage="https://1000logos.net/wp-content/uploads/2017/03/McDonalds-Logo-2003.png"
         key={1}
       />
@@ -71,9 +71,10 @@ export default function HomePage() {
       <FeaturesSection
         features={[
           {
-            badge: "⏰ Schedule",
-            title: "Schedule your post",
-            description: "Schedule your post on the Threader in a few clicks.",
+            badge: "Audit",
+            title: "Complete Website Crawler",
+            description:
+              "Automatically scan your entire website to detect technical SEO issues including broken links, missing meta tags, orphan pages, sitemap problems, and performance bottlenecks.",
             component: (
               <Image
                 src="/images/placeholder1.gif"
@@ -86,10 +87,10 @@ export default function HomePage() {
             ),
           },
           {
-            badge: "📅 Calendar",
-            title: "See what you scheduled",
+            badge: "Score",
+            title: "SEO Health Score",
             description:
-              "With the calendar view, you can see what you scheduled and when.",
+              "Get a simple, intuitive score showing your website's SEO health. See exactly what's broken, prioritized by impact, so you know what to fix first.",
             component: (
               <Image
                 src="/images/placeholder1.gif"
@@ -101,10 +102,10 @@ export default function HomePage() {
             ),
           },
           {
-            badge: "👁️ Preview",
-            title: "Preview your post",
+            badge: "Content",
+            title: "AI-Generated Optimized Content",
             description:
-              "Preview your post before scheduling it to see how it will look like.",
+              "Get AI-powered title suggestions, meta descriptions, and on-page content improvements tailored to your target keywords. No technical SEO knowledge required.",
             component: (
               <Image
                 src="/images/placeholder1.gif"
@@ -117,10 +118,10 @@ export default function HomePage() {
             ),
           },
           {
-            badge: "🔄 Repost",
-            title: "Schedule repost",
+            badge: "Growth",
+            title: "Smart Content Generation",
             description:
-              "Automatically repost your post after a certain amount of time.",
+              "Automatic niche detection, keyword recommendations, and AI-generated blog posts and pages designed to drive organic traffic and improve your rankings.",
             component: (
               <Image
                 src="/images/placeholder1.gif"
@@ -146,39 +147,39 @@ export default function HomePage() {
       <FAQSection
         faq={[
           {
-            question: "What is Threader?",
+            question: "What is SEOfix?",
             answer:
-              "Threader is an innovative platform designed to help you write, schedule, and publish content to your account with the assistance of AI, enhancing your business's online presence.",
+              "SEOfix is an intelligent SEO automation platform that audits your website, detects technical SEO issues, and generates AI-powered fixes and optimized content—all without requiring technical expertise. We help founders, small businesses, and agencies improve their search rankings and organic traffic effortlessly.",
           },
           {
-            question: "How does AI Content Generation work?",
+            question: "How does the website crawler work?",
             answer:
-              "Our AI Content Generation feature leverages the power of artificial intelligence to create unique and engaging content for your Threads, making content creation easier and more efficient.",
+              "Our crawler automatically scans your entire website and analyzes every page for SEO issues like broken links, missing meta tags, orphan pages, XML sitemap problems, robots.txt issues, and performance metrics. Results are delivered instantly with a clear prioritized action list.",
           },
           {
-            question: "Can I schedule my threads in advance?",
+            question: "What SEO issues can SEOfix detect?",
             answer:
-              "Yes, with Threader, you can schedule your threads for a specific time, allowing you to maintain a consistent online presence without the need to manually post every day.",
+              "SEOfix detects a comprehensive range of issues: broken internal and external links, missing or duplicate meta titles and descriptions, orphan pages, XML sitemap errors, robots.txt misconfigurations, page load performance problems, missing header tags, canonical tag issues, and more.",
           },
           {
-            question: "What is the Now.TS project?",
+            question: "How does AI content generation help with SEO?",
             answer:
-              "Now.TS is a new project announced on our platform that enables users to create professional Next.js applications in days, streamlining the development process.",
+              "Our AI analyzes your site and target keywords to automatically generate optimized page titles, meta descriptions, and on-page content improvements. We also generate blog posts and new pages targeted at relevant keywords to drive organic traffic. All suggestions are ready to implement immediately.",
           },
           {
-            question: "How can I get more followers?",
+            question: "Do I need technical knowledge to use SEOfix?",
             answer:
-              "To gain more followers, focus on creating content related to Next.js, as our analysis shows it's highly engaging. Utilize our research tools to understand trends and improve your content strategy.",
+              "Not at all. SEOfix is designed for non-technical users. We break down complex SEO into a simple health score, clear fixes with explanations, and actionable recommendations. Implementation is straightforward—no coding required.",
           },
           {
-            question: "What are the benefits of posting with Threader?",
+            question: "How often is my website audited?",
             answer:
-              "Posting with Threader allows you to schedule posts, avoid daily manual postings, track your scheduled content easily, and maintain consistency in your online activity.",
+              "Depending on your plan, SEOfix can continuously monitor your website and perform regular audits. You'll receive notifications when new issues are detected, allowing you to stay on top of your SEO health.",
           },
           {
-            question: "What pricing plans does Threader offer?",
+            question: "What results can I expect?",
             answer:
-              "Threader offers two pricing plans: THREADER FREE, perfect for tiny creators, allowing you to schedule 1 post in advance; and THREADER PREMIUM, ideal for content creators, offering unlimited scheduling, post previews, and auto-reposting features.",
+              "Results vary by site, but our users typically see improvements in search rankings within 4-8 weeks after implementing recommended fixes. Many report 30-50% increases in organic traffic within 3 months. The more consistently you implement fixes, the faster you'll see results.",
           },
         ]}
       />
@@ -189,73 +190,73 @@ export default function HomePage() {
         reviews={[
           {
             image: "https://i.pravatar.cc/300?u=b1",
-            name: "Eva",
+            name: "Jessica Rodriguez",
             review:
-              "Since I started using Threader, my content creation process has been streamlined. The AI suggestions are spot on, helping me to connect better with my audience. Highly recommend for anyone looking to elevate their content game.",
-            role: "Content Creator",
+              "As a startup founder, I had no budget for expensive SEO agencies. SEOfix gave me professional-grade audits and content recommendations. My organic traffic tripled in 3 months.",
+            role: "Startup Founder",
           },
           {
             image: "https://i.pravatar.cc/300?u=b2",
-            name: "Lucas",
+            name: "Tom Wilson",
             review:
-              "Threader's scheduling feature is a lifesaver. It allows me to plan my content calendar efficiently, ensuring I never miss posting on the optimal days and times. Fantastic tool for social media managers.",
-            role: "Social Media Manager",
+              "We manage sites for multiple clients. SEOfix's batch auditing feature saves us hours. The detailed reports are easy to share with clients, and they love the transparency.",
+            role: "Agency Director",
           },
           {
             image: "https://i.pravatar.cc/300?u=b3",
-            name: "Mia",
+            name: "Rachel Kim",
             review:
-              "The analytics provided by Threader are invaluable. They've given me insights into what my audience loves, helping me double my engagement rate in just a few months.",
-            role: "Digital Marketer",
+              "The SEO score feature is brilliant. It's simple enough for our team to understand, but detailed enough to identify real problems. We've already fixed 47 issues.",
+            role: "Marketing Manager",
           },
           {
             image: "https://i.pravatar.cc/300?u=b4",
-            name: "Noah",
+            name: "Michael Peters",
             review:
-              "I was skeptical about AI-generated content, but Threader changed my mind. The content feels personal and has significantly increased my interaction rates.",
-            role: "Blogger",
+              "I built my e-commerce site myself and had no idea about SEO best practices. SEOfix's recommendations were easy to implement, and my product pages now rank for 150+ keywords.",
+            role: "E-commerce Owner",
           },
           {
             image: "https://i.pravatar.cc/300?u=b5",
-            name: "Isabella",
+            name: "Lisa Okonkwo",
             review:
-              "Threader's user interface is incredibly user-friendly. I was able to onboard my team in no time, and we've seen a marked improvement in our social media performance.",
-            role: "Team Leader",
+              "The AI-generated blog post ideas are exactly what I needed. They're contextually relevant, keyword-optimized, and I can publish them within hours instead of days.",
+            role: "Content Strategist",
           },
           {
             image: "https://i.pravatar.cc/300?u=b6",
-            name: "Oliver",
+            name: "James Chen",
             review:
-              "Auto-reposting with Threader is a feature I didn't know I needed. It's great for getting more mileage out of your best content without any extra effort.",
-            role: "Freelancer",
+              "SEOfix identified 156 broken links on my site that I had no way of finding manually. The crawler saved me so much time, and my site health score improved dramatically.",
+            role: "Web Developer",
           },
           {
             image: "https://i.pravatar.cc/300?u=b7",
-            name: "Sophia",
+            name: "Angela Smith",
             review:
-              "Joining the Threader community has opened up networking opportunities with fellow content creators. It's more than just a tool; it's a platform for growth.",
-            role: "Influencer",
+              "I've been in digital marketing for years, and I'm impressed by how SEOfix simplifies technical SEO. It's a game-changer for businesses that want results without complexity.",
+            role: "Digital Strategist",
           },
           {
             image: "https://i.pravatar.cc/300?u=b8",
-            name: "Elijah",
+            name: "David Torres",
             review:
-              "The calendar view in Threader helps me visualize my content strategy for the entire month. It's been a game changer for my planning process.",
-            role: "Strategist",
+              "The niche detection feature identified opportunities I completely missed. Now I'm ranking for high-intent keywords and seeing real revenue improvements.",
+            role: "SaaS Founder",
           },
           {
             image: "https://i.pravatar.cc/300?u=b9",
-            name: "Charlotte",
+            name: "Nina Patel",
             review:
-              "I appreciate the flexibility in Threader's pricing plans. It's accessible for creators at any stage of their journey, from beginners to established influencers.",
-            role: "Entrepreneur",
+              "Setup was incredibly easy. Within 5 minutes, SEOfix had audited my entire website and given me a prioritized action plan. The best $99 I've spent on SEO.",
+            role: "Freelancer",
           },
           {
             image: "https://i.pravatar.cc/300?u=b10",
-            name: "James",
+            name: "Chris Williams",
             review:
-              "The customer support team at Threader is fantastic. They've been quick to respond and helpful with any questions I've had. Great service overall.",
-            role: "Customer",
+              "Customer support is exceptional. They helped me understand why each issue matters and how to fix it. This isn't just a tool—it's like having an SEO consultant on tap.",
+            role: "Business Owner",
           },
         ]}
       />

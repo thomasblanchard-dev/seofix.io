@@ -1,21 +1,23 @@
 export const SiteConfig = {
   title: "SeoFix",
-  description: "Collect and showcase powerful video and text testimonials",
+  description:
+    "Automatically audit your website, detect SEO issues, and generate fixes and optimized content to improve traffic and rankings.",
   prodUrl: "https://seofix.io",
   appId: "seofix",
   domain: "seofix.io",
   appIcon: "/images/icon.png",
   company: {
-    name: "SeoFix LLC",
+    name: "SEOfix",
+    address: "Made with care by Thomas Blanchard",
   },
   brand: {
     primary: "#7e22ce", // You can adjust this to your brand color
   },
   team: {
-    image: "https://melvynx.com/images/me/twitter-en.jpg",
-    website: "https://melvynx.com",
-    twitter: "https://twitter.com/melvyn_me",
-    name: "Melvynx",
+    image: "",
+    website: "https://www.linkedin.com/in/thomas-blanchard-199151107",
+    twitter: "",
+    name: "Thomas Blanchard",
   },
   features: {
     /**

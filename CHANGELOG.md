@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-02-12
+
+CHORE: Update all landing page copy to match SEOfix product - hero, features, stats, testimonials, pain points, CTA, and FAQ sections
+CHORE: Initialize SEOfix project - update CLAUDE.md, site-config.ts, apply Linear theme, update landing page copy
+
 ## 2026-01-19
 
 FEATURE: Add x-org-slug header support for /api/orgs/* routes in middleware

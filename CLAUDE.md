@@ -2,9 +2,29 @@
 
 This file provides guidance to AI Agents.
 
-## About the project <NAME>
+## About the project SEOfix
 
-If you read this, ask question about the project to fill this part. You need to describe what is the purpose of the project, main feature and goals.
+SEOfix (AutoSEO) helps founders, small businesses, and agencies who struggle with SEO by automatically auditing their website, detecting issues, and generating clear fixes and optimized content without needing technical expertise. Instead of using complex tools and manual analysis, users get a simple score, prioritized actions, and AI-generated titles, pages, and blog posts that directly improve traffic and rankings.
+
+### Main Features
+
+- **Website Crawler & Technical SEO Audit**: Crawls websites to detect broken links, missing tags, orphan pages, sitemap/robots issues, and performance problems
+- **SEO Health Score**: Provides a simple, clear SEO score with prioritized, actionable fixes
+- **AI-Generated Content Optimization**: Generates optimized titles, meta descriptions, and on-page content improvements using AI
+- **Niche Detection & Keywords**: Automatically detects the website's niche and recommends relevant keywords and topics
+- **SEO Content Generation**: Creates blog posts and pages designed to drive organic traffic
+
+### Goals
+
+1. Make SEO accessible to non-technical users with a simple, automated workflow
+2. Replace expensive and complex SEO tools with an all-in-one AI-powered solution
+3. Drive measurable traffic and ranking improvements through actionable recommendations and generated content
+
+### Target Users
+
+- Founders and solo entrepreneurs building their online presence
+- Small businesses without dedicated SEO teams or technical expertise
+- Agencies managing SEO for multiple client websites
 
 ## Development Commands
 
