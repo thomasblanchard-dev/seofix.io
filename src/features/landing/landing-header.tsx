@@ -76,7 +76,7 @@ export function LandingHeader() {
                 [1, 0.9],
               ),
             }}
-            className="flex origin-left items-center text-xl font-semibold uppercase max-sm:hidden"
+            className="flex origin-left items-center text-xl font-semibold max-sm:hidden"
           >
             {SiteConfig.title}
           </motion.p>

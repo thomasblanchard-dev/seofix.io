@@ -2,6 +2,7 @@
 
 ## 2026-02-13
 
+FEATURE: Update logo to rising bar chart icon and replace favicon with new SVG logo
 REFACTOR: Migrate all model IDs from nanoid(11) to UUID for standardized ID generation
 REFACTOR: Rename src/lib/inngest to src/lib/jobs
 REFACTOR: Migrate background jobs from Inngest to BullMQ for self-hosted Redis-based job queue at zero cost
