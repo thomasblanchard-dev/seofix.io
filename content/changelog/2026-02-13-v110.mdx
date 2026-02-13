@@ -1,0 +1,22 @@
+---
+date: 2026-02-13
+version: "1.1.0"
+title: "BullMQ Migration"
+image: null
+status: published
+---
+
+This release replaces Inngest (managed service with per-execution pricing) with BullMQ, a self-hosted job queue built on the existing Redis infrastructure at zero additional cost.
+
+### Improvements
+
+- **Migrated background jobs to BullMQ** - All 4 job processors (crawl-site, generate-suggestions, analyze-niche, generate-content) now run via BullMQ workers instead of Inngest functions
+- **Self-hosted job queue** - Reuses the existing Redis connection, eliminating external service dependency and per-execution costs
+- **Automatic worker startup** - Workers register at server boot via Next.js instrumentation hook
+- **Error resilience** - All processors now mark DB records as "failed" on error with proper try/catch handling
+- **Cleaned up folder structure** - Renamed `src/lib/inngest/` to `src/lib/jobs/` for clarity
+
+### Breaking Changes
+
+- **Removed Inngest dependency** - The `inngest` package and API route (`/api/inngest`) have been removed
+- **Removed Inngest env vars** - `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` are no longer needed

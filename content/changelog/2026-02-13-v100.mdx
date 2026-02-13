@@ -1,0 +1,27 @@
+---
+date: 2026-02-13
+version: "1.0.0"
+title: "SEOfix MVP"
+image: null
+status: published
+---
+
+The first release of SEOfix — an all-in-one AI-powered SEO platform that automatically audits websites, detects issues, and generates optimized content to improve traffic and rankings.
+
+### Features
+
+- **Website crawler** - BFS crawling engine with HTML parsing via Cheerio, robots.txt and sitemap.xml support
+- **SEO analyzer** - 15 issue types across technical, content, links, and performance categories
+- **SEO health score** - Weighted scoring system (Technical 40%, Content 30%, Links 20%, Performance 10%)
+- **AI-powered suggestions** - OpenAI GPT-4o integration for title, meta description, niche detection, and content generation
+- **Background jobs** - 4 async processors for crawl-site, generate-suggestions, analyze-niche, and generate-content
+- **Site management** - Sidebar navigation with add, edit, and delete site workflows
+- **Site overview** - Score circle, breakdown chart, and one-click audit trigger
+- **Audit pages** - Audit history list and detail pages with issue list and pages table
+- **Content suggestions** - AI-generated title and meta description improvements with accept/reject actions
+- **Niche analysis** - Automatic niche detection with keywords, topics, and competitor insights
+- **Content generation** - AI-generated blog posts and landing pages with form and content history
+- **Status polling** - Client-side polling hooks for audit, niche, and content job progress
+- **Plan limits** - crawlPages and aiCredits limits across Free, Pro, and Ultra plans
+- **Dashboard** - SEO-relevant cards showing total sites, average score, total issues, and latest audit
+- **7 Prisma models** - Site, Audit, AuditPage, AuditIssue, ContentSuggestion, NicheAnalysis, GeneratedContent

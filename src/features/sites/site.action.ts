@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { orgAction } from "@/lib/actions/safe-actions";
-import { inngest } from "@/lib/inngest/client";
+import { queues } from "@/lib/jobs/client";
 import { getPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { ActionError } from "@/lib/errors/action-error";
 import {
@@ -101,13 +101,10 @@ export const startAuditAction = orgAction
       },
     });
 
-    await inngest.send({
-      name: "audit/crawl.requested",
-      data: {
-        auditId: audit.id,
-        siteUrl: site.url,
-        pageLimit: limits.crawlPages,
-      },
+    await queues.auditCrawl.add("crawl", {
+      auditId: audit.id,
+      siteUrl: site.url,
+      pageLimit: limits.crawlPages,
     });
 
     return audit;
@@ -129,12 +126,9 @@ export const startNicheAnalysisAction = orgAction
       data: { siteId },
     });
 
-    await inngest.send({
-      name: "niche/analysis.requested",
-      data: {
-        nicheAnalysisId: analysis.id,
-        siteUrl: site.url,
-      },
+    await queues.nicheAnalysis.add("analyze", {
+      nicheAnalysisId: analysis.id,
+      siteUrl: site.url,
     });
 
     return analysis;
@@ -164,14 +158,11 @@ export const generateContentAction = orgAction
         },
       });
 
-      await inngest.send({
-        name: "content/generation.requested",
-        data: {
-          contentId: content.id,
-          siteUrl: site.url,
-          targetKeyword,
-          contentType,
-        },
+      await queues.contentGeneration.add("generate", {
+        contentId: content.id,
+        siteUrl: site.url,
+        targetKeyword,
+        contentType,
       });
 
       return content;
