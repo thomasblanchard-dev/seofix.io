@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { expect, test } from "@playwright/test";
-import { createTestAccount } from "./utils/auth-test";
+import { createTestAccount, signInAccount } from "./utils/auth-test";
 import { retry } from "./utils/retry";
 
 test.describe("SEO Features", () => {
@@ -8,12 +8,13 @@ test.describe("SEO Features", () => {
   let siteId: string;
   let auditId: string;
   let organizationId: string;
+  let userData: { name: string; email: string; password: string };
 
   test.beforeAll(async ({ browser }) => {
     const page = await browser.newPage();
 
     // Create test account and get redirected to org
-    await createTestAccount({
+    userData = await createTestAccount({
       page,
       callbackURL: "/orgs",
     });
@@ -211,6 +212,14 @@ test.describe("SEO Features", () => {
     await page.close();
   });
 
+  test.beforeEach(async ({ page }) => {
+    await signInAccount({
+      page,
+      userData,
+      callbackURL: `/orgs/${orgSlug}/sites`,
+    });
+  });
+
   test.afterAll(async () => {
     // Clean up seeded data (cascade will handle children)
     if (siteId) {
@@ -270,13 +279,13 @@ test.describe("SEO Features", () => {
   test("Site overview page shows score and stats", async ({ page }) => {
     await page.goto(`/orgs/${orgSlug}/sites/${siteId}`);
 
-    // Page heading is the site name
+    // Page heading is the site name (use first to avoid breadcrumb duplicate)
     await expect(
-      page.getByRole("heading", { name: "Test Site" }),
+      page.getByRole("heading", { name: "Test Site" }).first(),
     ).toBeVisible();
 
     // Score should be visible
-    await expect(page.getByText("72")).toBeVisible();
+    await expect(page.getByText("72", { exact: true })).toBeVisible();
 
     // Stats cards
     await expect(page.getByText("Pages Scanned")).toBeVisible();
@@ -285,10 +294,12 @@ test.describe("SEO Features", () => {
 
     // Score breakdown
     await expect(page.getByText("Score Breakdown")).toBeVisible();
-    await expect(page.getByText("Technical")).toBeVisible();
-    await expect(page.getByText("Content")).toBeVisible();
-    await expect(page.getByText("Links")).toBeVisible();
-    await expect(page.getByText("Performance")).toBeVisible();
+    await expect(page.getByText("Technical", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Content", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Links", { exact: true })).toBeVisible();
+    await expect(page.getByText("Performance", { exact: true })).toBeVisible();
   });
 
   test("Audit history page shows completed audit", async ({ page }) => {
@@ -313,21 +324,27 @@ test.describe("SEO Features", () => {
     ).toBeVisible();
 
     // Score
-    await expect(page.getByText("72")).toBeVisible();
+    await expect(page.getByText("72", { exact: true })).toBeVisible();
 
     // Score breakdown categories
-    await expect(page.getByText("Technical")).toBeVisible();
-    await expect(page.getByText("Content")).toBeVisible();
-    await expect(page.getByText("Links")).toBeVisible();
-    await expect(page.getByText("Performance")).toBeVisible();
+    await expect(page.getByText("Technical", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Content", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Links", { exact: true })).toBeVisible();
+    await expect(page.getByText("Performance", { exact: true })).toBeVisible();
 
     // Issues section
-    await expect(page.getByText("All Issues")).toBeVisible();
+    await expect(page.getByText(/All Issues/)).toBeVisible();
 
     // Severity badges
-    await expect(page.getByText("critical").first()).toBeVisible();
-    await expect(page.getByText("warning").first()).toBeVisible();
-    await expect(page.getByText("info").first()).toBeVisible();
+    await expect(
+      page.getByText("critical", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText("warning", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("info", { exact: true }).first()).toBeVisible();
 
     // Issue messages
     await expect(
@@ -336,9 +353,11 @@ test.describe("SEO Features", () => {
     await expect(page.getByText("No sitemap.xml found")).toBeVisible();
 
     // Pages table
-    await expect(page.getByText("Pages")).toBeVisible();
+    await expect(page.getByText("Pages").first()).toBeVisible();
     await expect(page.getByText("https://example.com/").first()).toBeVisible();
-    await expect(page.getByText("https://example.com/about")).toBeVisible();
+    await expect(
+      page.getByText("https://example.com/about").first(),
+    ).toBeVisible();
   });
 
   test("Content suggestions page shows suggestions with accept/reject", async ({
@@ -386,17 +405,23 @@ test.describe("SEO Features", () => {
 
     // Niche Analysis card
     await expect(page.getByText("Niche Analysis")).toBeVisible();
-    await expect(page.getByText("Digital Marketing")).toBeVisible();
+    await expect(
+      page.getByText("Digital Marketing", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("85%")).toBeVisible();
     await expect(page.getByText(/digital marketing services/i)).toBeVisible();
 
-    // Keywords card
-    await expect(page.getByText("Keywords")).toBeVisible();
-    await expect(page.getByText("digital marketing")).toBeVisible();
+    // Keywords card title (inside card, not the tab)
+    await expect(
+      page.locator("[data-slot='card-title']").filter({ hasText: "Keywords" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("digital marketing", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("SEO services")).toBeVisible();
 
     // Topics card
-    await expect(page.getByText("Topics")).toBeVisible();
+    await expect(page.getByText("Topics", { exact: true })).toBeVisible();
     await expect(page.getByText("SEO Best Practices")).toBeVisible();
     await expect(page.getByText("Content Marketing")).toBeVisible();
 
@@ -425,9 +450,11 @@ test.describe("SEO Features", () => {
       page.getByText("10 SEO Tips for Small Businesses in 2026"),
     ).toBeVisible();
 
-    // Type and status badges
-    await expect(page.getByText("Blog Post")).toBeVisible();
-    await expect(page.getByText("completed")).toBeVisible();
+    // Type and status badges (use locator to target badge span, not the select option)
+    await expect(
+      page.locator("span").filter({ hasText: "Blog Post" }),
+    ).toBeVisible();
+    await expect(page.getByText("completed", { exact: true })).toBeVisible();
 
     // Target keyword
     await expect(page.getByText("SEO tips small business")).toBeVisible();
