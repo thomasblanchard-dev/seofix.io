@@ -42,6 +42,7 @@ export async function processCrawlSite(job: Job<CrawlSiteData>) {
         canonical: page.canonical,
         wordCount: page.wordCount,
         loadTimeMs: page.loadTimeMs,
+        pageSizeBytes: page.pageSizeBytes,
         isIndexable: page.isIndexable,
       })),
     });

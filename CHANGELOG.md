@@ -2,6 +2,8 @@
 
 ## 2026-02-13
 
+FEATURE: Add slow_page and large_page performance issue detection to SEO analyzer and scorer
+FEATURE: Add pageSizeBytes metric to crawler and AuditPage schema
 FEATURE: Add dashboard sections - recent audits, top issues, and quick actions below stat cards
 CHORE: Remove users page, charts, nav link, subscribers chart, and project/users permission entries from auth
 FIX: Display site name instead of UUID in org breadcrumb using breadcrumb labels context

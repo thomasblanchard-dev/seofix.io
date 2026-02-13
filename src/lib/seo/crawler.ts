@@ -15,6 +15,7 @@ export type CrawledPage = {
   ogDescription: string | null;
   wordCount: number;
   loadTimeMs: number;
+  pageSizeBytes: number;
   isIndexable: boolean;
 };
 
@@ -137,6 +138,7 @@ function parsePage(
     ogDescription,
     wordCount,
     loadTimeMs: 0,
+    pageSizeBytes: 0,
     isIndexable,
   };
 }
@@ -200,7 +202,7 @@ export async function crawlSite(options: CrawlOptions): Promise<CrawlResult> {
   }
 
   // Sequential crawling is intentional to respect rate limits
-   
+
   for (
     let url = queue.shift();
     url && pages.length < pageLimit;
@@ -228,6 +230,7 @@ export async function crawlSite(options: CrawlOptions): Promise<CrawlResult> {
       const page = parsePage(html, normalized, baseUrl);
       page.statusCode = response.status;
       page.loadTimeMs = loadTimeMs;
+      page.pageSizeBytes = new TextEncoder().encode(html).byteLength;
       pages.push(page);
 
       onProgress?.(pages.length, pageLimit);

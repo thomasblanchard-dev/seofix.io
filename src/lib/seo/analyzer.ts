@@ -18,7 +18,9 @@ export type IssueType =
   | "multiple_h1"
   | "missing_og"
   | "missing_robots"
-  | "missing_sitemap";
+  | "missing_sitemap"
+  | "slow_page"
+  | "large_page";
 
 export type DetectedIssue = {
   type: IssueType;
@@ -49,11 +51,15 @@ const ISSUE_CONFIG: Record<
   missing_og: { severity: "info", category: "content" },
   missing_robots: { severity: "info", category: "technical" },
   missing_sitemap: { severity: "info", category: "technical" },
+  slow_page: { severity: "warning", category: "performance" },
+  large_page: { severity: "warning", category: "performance" },
 };
 
 const THIN_CONTENT_THRESHOLD = 300;
 const TITLE_MAX_LENGTH = 60;
 const META_MAX_LENGTH = 160;
+const SLOW_PAGE_THRESHOLD_MS = 3000;
+const LARGE_PAGE_THRESHOLD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 function analyzePageIssues(
   page: CrawledPage,
@@ -181,6 +187,36 @@ function analyzePageIssues(
       });
       break; // One issue per page for missing alt
     }
+  }
+
+  if (page.loadTimeMs > SLOW_PAGE_THRESHOLD_MS) {
+    issues.push({
+      ...ISSUE_CONFIG.slow_page,
+      type: "slow_page",
+      message: `Page loads slowly (${(page.loadTimeMs / 1000).toFixed(1)}s)`,
+      pageUrl: page.url,
+      details: {
+        loadTimeMs: page.loadTimeMs,
+        threshold: SLOW_PAGE_THRESHOLD_MS,
+      },
+      suggestion: `Optimize page load time. Aim for under ${SLOW_PAGE_THRESHOLD_MS / 1000}s.`,
+    });
+  }
+
+  if (page.pageSizeBytes > LARGE_PAGE_THRESHOLD_BYTES) {
+    const sizeMb = (page.pageSizeBytes / (1024 * 1024)).toFixed(1);
+    issues.push({
+      ...ISSUE_CONFIG.large_page,
+      type: "large_page",
+      message: `Page is too large (${sizeMb} MB)`,
+      pageUrl: page.url,
+      details: {
+        pageSizeBytes: page.pageSizeBytes,
+        threshold: LARGE_PAGE_THRESHOLD_BYTES,
+      },
+      suggestion:
+        "Reduce page size by optimizing images, minifying CSS/JS, and removing unnecessary content.",
+    });
   }
 
   // Check for orphan pages (not linked from any other page)
