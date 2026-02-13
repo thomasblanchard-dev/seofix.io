@@ -2,6 +2,7 @@
 
 ## 2026-02-13
 
+FEATURE: Add comprehensive E2E tests for SEO features (sites, audits, content suggestions, keywords, generate)
 FEATURE: Add slow_page and large_page performance issue detection to SEO analyzer and scorer
 FEATURE: Add pageSizeBytes metric to crawler and AuditPage schema
 FEATURE: Add dashboard sections - recent audits, top issues, and quick actions below stat cards
