@@ -30,33 +30,37 @@ export default function OrgBreadcrumb() {
             <span className="sr-only">Home</span>
           </BreadcrumbLink>
         </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        {paths.slice(2).map((path, index) => {
-          const isLast = index === paths.slice(2).length - 1;
-          const currentPath = `/${paths.slice(0, index + 3).join("/")}`;
+        {paths.slice(2).length > 0 && (
+          <>
+            <BreadcrumbSeparator />
+            {paths.slice(2).map((path, index) => {
+              const isLast = index === paths.slice(2).length - 1;
+              const currentPath = `/${paths.slice(0, index + 3).join("/")}`;
 
-          const displayName = labels[path] ?? path;
+              const displayName = labels[path] ?? path;
 
-          return (
-            <Fragment key={path + index}>
-              <BreadcrumbItem>
-                {isLast ? (
-                  <BreadcrumbPage className="flex items-center gap-2">
-                    {displayName}
-                  </BreadcrumbPage>
-                ) : (
-                  <BreadcrumbLink
-                    href={currentPath}
-                    className="flex items-center gap-2"
-                  >
-                    {displayName}
-                  </BreadcrumbLink>
-                )}
-              </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator />}
-            </Fragment>
-          );
-        })}
+              return (
+                <Fragment key={path + index}>
+                  <BreadcrumbItem>
+                    {isLast ? (
+                      <BreadcrumbPage className="flex items-center gap-2">
+                        {displayName}
+                      </BreadcrumbPage>
+                    ) : (
+                      <BreadcrumbLink
+                        href={currentPath}
+                        className="flex items-center gap-2"
+                      >
+                        {displayName}
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                  {!isLast && <BreadcrumbSeparator />}
+                </Fragment>
+              );
+            })}
+          </>
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

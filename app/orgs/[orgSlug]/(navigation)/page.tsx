@@ -1,16 +1,15 @@
-import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Layout,
-  LayoutActions,
   LayoutContent,
   LayoutHeader,
   LayoutTitle,
 } from "@/features/page/layout";
-import { hasPermission } from "@/lib/auth/auth-org";
-import Link from "next/link";
 import { Suspense } from "react";
 import InformationCards from "./information-cards";
-import { SubscribersChart } from "./subscribers-charts";
+import { QuickActions } from "./quick-actions";
+import { RecentAudits } from "./recent-audits";
+import { TopIssues } from "./top-issues";
 
 export default function Page(props: PageProps<"/orgs/[orgSlug]">) {
   return (
@@ -28,21 +27,19 @@ async function RoutePage(props: PageProps<"/orgs/[orgSlug]">) {
       <LayoutHeader>
         <LayoutTitle>Dashboard</LayoutTitle>
       </LayoutHeader>
-      <LayoutActions>
-        {(await hasPermission({
-          member: ["create"],
-        })) ? (
-          <Link
-            href={`/orgs/${params.orgSlug}/settings/members`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Invite member
-          </Link>
-        ) : null}
-      </LayoutActions>
       <LayoutContent className="flex flex-col gap-4 lg:gap-8">
         <InformationCards />
-        <SubscribersChart />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-lg" />}>
+            <RecentAudits orgSlug={params.orgSlug} />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-lg" />}>
+            <TopIssues />
+          </Suspense>
+        </div>
+        <Suspense fallback={null}>
+          <QuickActions orgSlug={params.orgSlug} />
+        </Suspense>
       </LayoutContent>
     </Layout>
   );

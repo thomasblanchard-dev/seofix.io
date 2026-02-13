@@ -2,6 +2,8 @@
 
 ## 2026-02-13
 
+FEATURE: Add dashboard sections - recent audits, top issues, and quick actions below stat cards
+CHORE: Remove users page, charts, nav link, subscribers chart, and project/users permission entries from auth
 FIX: Display site name instead of UUID in org breadcrumb using breadcrumb labels context
 FEATURE: Update logo to rising bar chart icon and replace favicon with new SVG logo
 REFACTOR: Migrate all model IDs from nanoid(11) to UUID for standardized ID generation

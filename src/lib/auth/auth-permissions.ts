@@ -10,9 +10,7 @@ import { z } from "zod";
 
 const statement = {
   ...defaultStatements,
-  project: ["create", "share", "update", "delete"],
   subscription: ["manage"],
-  users: ["create", "delete"],
 } as const satisfies Statements;
 
 export const AuthPermissionSchema = z.object(
@@ -31,15 +29,11 @@ export type AuthPermission = z.infer<typeof AuthPermissionSchema>;
 export const ac = createAccessControl(statement);
 
 const member = ac.newRole({
-  project: ["create"],
-  users: ["create"],
   ...memberAc.statements,
 });
 
 const admin = ac.newRole({
-  project: ["create", "update"],
   subscription: ["manage"],
-  users: ["create", "delete"],
   ...adminAc.statements,
 });
 

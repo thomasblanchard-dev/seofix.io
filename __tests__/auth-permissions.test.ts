@@ -5,7 +5,7 @@ import { AuthPermissionSchema } from "../src/lib/auth/auth-permissions";
 describe("AuthPermissionSchema", () => {
   it("should validate valid permission objects", () => {
     const validPermissions: AuthPermission = {
-      project: ["create"],
+      subscription: ["manage"],
     };
 
     const result = AuthPermissionSchema.safeParse(validPermissions);
@@ -15,7 +15,7 @@ describe("AuthPermissionSchema", () => {
   it("should refuse invalid permission objects", () => {
     const invalidPermissions: AuthPermission = {
       // @ts-expect-error invalid permissions
-      project: ["create", "invalid"],
+      subscription: ["create", "invalid"],
     };
 
     const result = AuthPermissionSchema.safeParse(invalidPermissions);

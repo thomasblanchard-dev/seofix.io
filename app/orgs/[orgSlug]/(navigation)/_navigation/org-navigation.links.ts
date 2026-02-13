@@ -7,7 +7,6 @@ import {
   Home,
   Settings,
   TriangleAlert,
-  User,
   User2,
 } from "lucide-react";
 
@@ -55,11 +54,6 @@ export const ORGANIZATION_LINKS: NavigationGroup[] = [
         href: `${ORGANIZATION_PATH}/sites`,
         Icon: Globe,
         label: "Sites",
-      },
-      {
-        href: `${ORGANIZATION_PATH}/users`,
-        Icon: User,
-        label: "Users",
       },
     ],
   },
