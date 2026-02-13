@@ -1,6 +1,6 @@
 import { logger } from "@/lib/logger";
 import { faker } from "@faker-js/faker";
-import { nanoid } from "nanoid";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../src/lib/prisma";
 
 // Set seed for reproducibility
@@ -16,7 +16,7 @@ async function main() {
       where: { email },
       update: {},
       create: {
-        id: nanoid(11),
+        id: randomUUID(),
         name: faker.person.fullName(),
         email,
         emailVerified: faker.datatype.boolean(0.8), // 80% chance of being verified
@@ -49,7 +49,7 @@ async function main() {
           where: { slug: orgSlug },
           update: {},
           create: {
-            id: nanoid(11),
+            id: randomUUID(),
             name: orgName,
             slug: orgSlug,
             logo: faker.image.url(),
@@ -73,7 +73,7 @@ async function main() {
       prisma.member
         .create({
           data: {
-            id: nanoid(11),
+            id: randomUUID(),
             organizationId: organization.id,
             userId: users[0].id, // First user is always an owner
             role: "owner",
@@ -102,7 +102,7 @@ async function main() {
         prisma.member
           .create({
             data: {
-              id: nanoid(11),
+              id: randomUUID(),
               organizationId: organization.id,
               userId: user.id,
               role,

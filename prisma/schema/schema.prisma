@@ -11,7 +11,7 @@ datasource db {
 }
 
 model Feedback {
-  id      String  @id @default(nanoid(11))
+  id      String  @id @default(uuid())
   review  Int
   message String
   email   String?
@@ -23,7 +23,7 @@ model Feedback {
 }
 
 model Site {
-  id             String       @id @default(nanoid(11))
+  id             String       @id @default(uuid())
   url            String
   name           String
   organizationId String
@@ -41,7 +41,7 @@ model Site {
 }
 
 model Audit {
-  id             String @id @default(nanoid(11))
+  id             String @id @default(uuid())
   siteId         String
   site           Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
   status         String @default("pending") // pending | crawling | analyzing | completed | failed
@@ -65,7 +65,7 @@ model Audit {
 }
 
 model AuditPage {
-  id              String  @id @default(nanoid(11))
+  id              String  @id @default(uuid())
   auditId         String
   audit           Audit   @relation(fields: [auditId], references: [id], onDelete: Cascade)
   url             String
@@ -88,7 +88,7 @@ model AuditPage {
 }
 
 model AuditIssue {
-  id          String     @id @default(nanoid(11))
+  id          String     @id @default(uuid())
   auditId     String
   audit       Audit      @relation(fields: [auditId], references: [id], onDelete: Cascade)
   auditPageId String?
@@ -108,7 +108,7 @@ model AuditIssue {
 }
 
 model ContentSuggestion {
-  id             String    @id @default(nanoid(11))
+  id             String    @id @default(uuid())
   auditPageId    String
   auditPage      AuditPage @relation(fields: [auditPageId], references: [id], onDelete: Cascade)
   type           String // title | meta_description | h1 | og_title | og_description
@@ -125,7 +125,7 @@ model ContentSuggestion {
 }
 
 model NicheAnalysis {
-  id             String  @id @default(nanoid(11))
+  id             String  @id @default(uuid())
   siteId         String
   site           Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
   status         String  @default("pending") // pending | analyzing | completed | failed
@@ -147,7 +147,7 @@ model NicheAnalysis {
 }
 
 model GeneratedContent {
-  id              String  @id @default(nanoid(11))
+  id              String  @id @default(uuid())
   siteId          String
   site            Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
   type            String // blog_post | landing_page

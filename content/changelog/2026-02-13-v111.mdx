@@ -1,0 +1,15 @@
+---
+date: 2026-02-13
+version: "1.1.1"
+title: "UUID Migration"
+image: null
+status: published
+---
+
+This release standardizes all database IDs to UUID format, replacing the previous nanoid(11) generation for custom models and configuring better-auth to use UUIDs for its managed models.
+
+### Improvements
+
+- **Standardized ID generation** - All 8 custom models (Site, Audit, AuditPage, AuditIssue, ContentSuggestion, NicheAnalysis, GeneratedContent, Feedback) now use `uuid()` instead of `nanoid(11)`
+- **Better-auth UUID support** - Configured better-auth to generate UUIDs for all auth-managed models (User, Session, Account, Organization, Member, Invitation, etc.)
+- **Consistent ID format** - All new records across the entire application now use standard UUID format

@@ -76,6 +76,9 @@ export const auth = betterAuth({
   },
   advanced: {
     cookiePrefix: SiteConfig.appId,
+    database: {
+      generateId: "uuid",
+    },
   },
   emailAndPassword: {
     enabled: true,
