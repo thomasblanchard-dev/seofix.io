@@ -21,3 +21,149 @@ model Feedback {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Site {
+  id             String       @id @default(nanoid(11))
+  url            String
+  name           String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  audits           Audit[]
+  nicheAnalyses    NicheAnalysis[]
+  generatedContent GeneratedContent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId])
+  @@map("site")
+}
+
+model Audit {
+  id             String @id @default(nanoid(11))
+  siteId         String
+  site           Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  status         String @default("pending") // pending | crawling | analyzing | completed | failed
+  score          Int?
+  scoreBreakdown Json?
+  pagesScanned   Int    @default(0)
+  pageLimit      Int    @default(50)
+  errorMessage   String?
+  inngestEventId String?
+
+  pages  AuditPage[]
+  issues AuditIssue[]
+
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([siteId])
+  @@map("audit")
+}
+
+model AuditPage {
+  id              String  @id @default(nanoid(11))
+  auditId         String
+  audit           Audit   @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  url             String
+  statusCode      Int?
+  title           String?
+  metaDescription String?
+  h1              String?
+  canonical       String?
+  wordCount       Int     @default(0)
+  loadTimeMs      Int?
+  isIndexable     Boolean @default(true)
+
+  issues      AuditIssue[]
+  suggestions ContentSuggestion[]
+
+  createdAt DateTime @default(now())
+
+  @@index([auditId])
+  @@map("audit_page")
+}
+
+model AuditIssue {
+  id          String     @id @default(nanoid(11))
+  auditId     String
+  audit       Audit      @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  auditPageId String?
+  auditPage   AuditPage? @relation(fields: [auditPageId], references: [id], onDelete: Cascade)
+  type        String // missing_title | missing_meta | broken_link | etc.
+  severity    String // critical | warning | info
+  category    String // technical | content | links | performance
+  message     String
+  details     Json?
+  suggestion  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([auditId])
+  @@index([auditPageId])
+  @@map("audit_issue")
+}
+
+model ContentSuggestion {
+  id             String    @id @default(nanoid(11))
+  auditPageId    String
+  auditPage      AuditPage @relation(fields: [auditPageId], references: [id], onDelete: Cascade)
+  type           String // title | meta_description | h1 | og_title | og_description
+  originalValue  String?
+  suggestedValue String
+  reasoning      String?
+  status         String    @default("pending") // pending | accepted | rejected
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([auditPageId])
+  @@map("content_suggestion")
+}
+
+model NicheAnalysis {
+  id             String  @id @default(nanoid(11))
+  siteId         String
+  site           Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  status         String  @default("pending") // pending | analyzing | completed | failed
+  niche          String?
+  subNiches      Json?
+  confidence     Float?
+  keywords       Json?
+  topics         Json?
+  competitors    Json?
+  summary        String?
+  inngestEventId String?
+  errorMessage   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([siteId])
+  @@map("niche_analysis")
+}
+
+model GeneratedContent {
+  id              String  @id @default(nanoid(11))
+  siteId          String
+  site            Site    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  type            String // blog_post | landing_page
+  status          String  @default("pending") // pending | generating | completed | failed
+  title           String?
+  slug            String?
+  metaDescription String?
+  content         String?
+  targetKeyword   String?
+  wordCount       Int?
+  inngestEventId  String?
+  errorMessage    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([siteId])
+  @@map("generated_content")
+}

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-02-13
+
+FEATURE: Add full SEOfix MVP - website crawler, SEO health score, AI content optimization, niche detection, and content generation
+FEATURE: Add 7 Prisma models (Site, Audit, AuditPage, AuditIssue, ContentSuggestion, NicheAnalysis, GeneratedContent)
+FEATURE: Add SEO crawler engine with BFS crawling, HTML parsing via Cheerio, robots.txt and sitemap.xml support
+FEATURE: Add SEO analyzer with 15 issue types across technical, content, links, and performance categories
+FEATURE: Add weighted SEO scorer (Technical 40%, Content 30%, Links 20%, Performance 10%)
+FEATURE: Add AI-powered suggestions using OpenAI GPT-4o for title, meta description, niche detection, and content generation
+FEATURE: Add 4 Inngest background jobs (crawl-site, generate-suggestions, analyze-niche, generate-content)
+FEATURE: Add Sites section with sidebar navigation and site management (add, edit, delete)
+FEATURE: Add site overview page with score circle, breakdown chart, and audit trigger
+FEATURE: Add audit history list and audit detail pages with issue list and pages table
+FEATURE: Add content suggestions page with accept/reject actions
+FEATURE: Add keywords and niche analysis page with analysis trigger
+FEATURE: Add AI content generation page with form and content history
+FEATURE: Add API routes for audit, niche, and content status polling
+FEATURE: Add client-side polling hooks (useAuditStatus, useNicheStatus, useContentStatus)
+FEATURE: Add plan limits for crawlPages and aiCredits across Free/Pro/Ultra plans
+FEATURE: Update dashboard with SEO-relevant cards (total sites, avg score, total issues, latest audit)
+
 ## 2026-02-12
 
 CHORE: Update all landing page copy to match SEOfix product - hero, features, stats, testimonials, pain points, CTA, and FAQ sections

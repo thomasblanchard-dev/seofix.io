@@ -108,7 +108,13 @@ describe("zod-route", () => {
       invitations: [],
       metadata: null,
       stripeCustomerId: null,
-      limits: { projects: 5, storage: 10, members: 3 },
+      limits: {
+        projects: 5,
+        storage: 10,
+        members: 3,
+        crawlPages: 50,
+        aiCredits: 10,
+      },
     };
     vi.mocked(getCurrentOrg).mockResolvedValue(organization);
 

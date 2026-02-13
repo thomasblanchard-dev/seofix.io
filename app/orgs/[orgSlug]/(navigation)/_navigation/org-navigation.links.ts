@@ -3,6 +3,7 @@ import type { AuthRole } from "@/lib/auth/auth-permissions";
 import { isInRoles } from "@/lib/organizations/is-in-roles";
 import {
   CreditCard,
+  Globe,
   Home,
   Settings,
   TriangleAlert,
@@ -49,6 +50,11 @@ export const ORGANIZATION_LINKS: NavigationGroup[] = [
         href: ORGANIZATION_PATH,
         Icon: Home,
         label: "Dashboard",
+      },
+      {
+        href: `${ORGANIZATION_PATH}/sites`,
+        Icon: Globe,
+        label: "Sites",
       },
       {
         href: `${ORGANIZATION_PATH}/users`,

@@ -5,7 +5,9 @@ import {
   FolderArchive,
   HardDrive,
   HeadphonesIcon,
+  Search,
   Shield,
+  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -14,6 +16,8 @@ const DEFAULT_LIMIT = {
   projects: 5,
   storage: 10,
   members: 3,
+  crawlPages: 50,
+  aiCredits: 10,
 };
 
 export type PlanLimit = typeof DEFAULT_LIMIT;
@@ -83,6 +87,8 @@ export const AUTH_PLANS: AppAuthPlan[] = [
       projects: 20,
       storage: 50,
       members: 10,
+      crawlPages: 500,
+      aiCredits: 100,
     },
     freeTrial: {
       days: 14,
@@ -115,6 +121,8 @@ export const AUTH_PLANS: AppAuthPlan[] = [
       projects: 100,
       storage: 1000,
       members: 100,
+      crawlPages: 5000,
+      aiCredits: 1000,
     },
     freeTrial: {
       days: 14,
@@ -150,6 +158,18 @@ export const LIMITS_CONFIG: Record<
     getLabel: (value: number) =>
       `${value} Team ${value === 1 ? "Member" : "Members"}`,
     description: "Invite team members to collaborate",
+  },
+  crawlPages: {
+    icon: Search,
+    getLabel: (value: number) =>
+      `${value} ${value === 1 ? "Page" : "Pages"} per Crawl`,
+    description: "Maximum pages analyzed per SEO audit",
+  },
+  aiCredits: {
+    icon: Sparkles,
+    getLabel: (value: number) =>
+      `${value} AI ${value === 1 ? "Credit" : "Credits"}`,
+    description: "AI-powered content suggestions and generation",
   },
 };
 

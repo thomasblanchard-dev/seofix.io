@@ -1,0 +1,26 @@
+import { Layout, LayoutContent } from "@/features/page/layout";
+import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
+import { getSite } from "@/query/site/get-site";
+import { notFound } from "next/navigation";
+import { SiteTabsNav } from "./_components/site-tabs-nav";
+
+export default async function SiteLayout(
+  props: LayoutProps<"/orgs/[orgSlug]/sites/[siteId]">,
+) {
+  const params = await props.params;
+  const org = await getRequiredCurrentOrgCache();
+  const site = await getSite(params.siteId, org.id);
+
+  if (!site) {
+    notFound();
+  }
+
+  return (
+    <Layout size="lg">
+      <LayoutContent className="flex flex-col gap-4">
+        <SiteTabsNav siteName={site.name} />
+        {props.children}
+      </LayoutContent>
+    </Layout>
+  );
+}

@@ -1,0 +1,212 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { orgAction } from "@/lib/actions/safe-actions";
+import { inngest } from "@/lib/inngest/client";
+import { getPlanLimits } from "@/lib/auth/stripe/auth-plans";
+import { ActionError } from "@/lib/errors/action-error";
+import {
+  CreateSiteSchema,
+  UpdateSiteSchema,
+  GenerateContentSchema,
+} from "./site.schema";
+import { z } from "zod";
+
+export const createSiteAction = orgAction
+  .metadata({})
+  .inputSchema(CreateSiteSchema)
+  .action(async ({ parsedInput: { url, name }, ctx: { org } }) => {
+    const limits = getPlanLimits(
+      org.subscription?.plan,
+      org.subscription?.overrideLimits as Record<string, number> | undefined,
+    );
+
+    const siteCount = await prisma.site.count({
+      where: { organizationId: org.id },
+    });
+
+    if (siteCount >= limits.projects) {
+      throw new ActionError(
+        `You have reached your plan limit of ${limits.projects} sites. Please upgrade to add more.`,
+      );
+    }
+
+    const site = await prisma.site.create({
+      data: {
+        url,
+        name,
+        organizationId: org.id,
+      },
+    });
+
+    return site;
+  });
+
+export const updateSiteAction = orgAction
+  .metadata({})
+  .inputSchema(UpdateSiteSchema)
+  .action(async ({ parsedInput: { id, url, name }, ctx: { org } }) => {
+    const site = await prisma.site.findFirst({
+      where: { id, organizationId: org.id },
+    });
+
+    if (!site) {
+      throw new ActionError("Site not found.");
+    }
+
+    return prisma.site.update({
+      where: { id },
+      data: { url, name },
+    });
+  });
+
+export const deleteSiteAction = orgAction
+  .metadata({})
+  .inputSchema(z.object({ id: z.string() }))
+  .action(async ({ parsedInput: { id }, ctx: { org } }) => {
+    const site = await prisma.site.findFirst({
+      where: { id, organizationId: org.id },
+    });
+
+    if (!site) {
+      throw new ActionError("Site not found.");
+    }
+
+    await prisma.site.delete({ where: { id } });
+
+    return { deleted: true };
+  });
+
+export const startAuditAction = orgAction
+  .metadata({})
+  .inputSchema(z.object({ siteId: z.string() }))
+  .action(async ({ parsedInput: { siteId }, ctx: { org } }) => {
+    const site = await prisma.site.findFirst({
+      where: { id: siteId, organizationId: org.id },
+    });
+
+    if (!site) {
+      throw new ActionError("Site not found.");
+    }
+
+    const limits = getPlanLimits(
+      org.subscription?.plan,
+      org.subscription?.overrideLimits as Record<string, number> | undefined,
+    );
+
+    const audit = await prisma.audit.create({
+      data: {
+        siteId,
+        pageLimit: limits.crawlPages,
+      },
+    });
+
+    await inngest.send({
+      name: "audit/crawl.requested",
+      data: {
+        auditId: audit.id,
+        siteUrl: site.url,
+        pageLimit: limits.crawlPages,
+      },
+    });
+
+    return audit;
+  });
+
+export const startNicheAnalysisAction = orgAction
+  .metadata({})
+  .inputSchema(z.object({ siteId: z.string() }))
+  .action(async ({ parsedInput: { siteId }, ctx: { org } }) => {
+    const site = await prisma.site.findFirst({
+      where: { id: siteId, organizationId: org.id },
+    });
+
+    if (!site) {
+      throw new ActionError("Site not found.");
+    }
+
+    const analysis = await prisma.nicheAnalysis.create({
+      data: { siteId },
+    });
+
+    await inngest.send({
+      name: "niche/analysis.requested",
+      data: {
+        nicheAnalysisId: analysis.id,
+        siteUrl: site.url,
+      },
+    });
+
+    return analysis;
+  });
+
+export const generateContentAction = orgAction
+  .metadata({})
+  .inputSchema(GenerateContentSchema)
+  .action(
+    async ({
+      parsedInput: { siteId, targetKeyword, contentType },
+      ctx: { org },
+    }) => {
+      const site = await prisma.site.findFirst({
+        where: { id: siteId, organizationId: org.id },
+      });
+
+      if (!site) {
+        throw new ActionError("Site not found.");
+      }
+
+      const content = await prisma.generatedContent.create({
+        data: {
+          siteId,
+          type: contentType,
+          targetKeyword,
+        },
+      });
+
+      await inngest.send({
+        name: "content/generation.requested",
+        data: {
+          contentId: content.id,
+          siteUrl: site.url,
+          targetKeyword,
+          contentType,
+        },
+      });
+
+      return content;
+    },
+  );
+
+export const updateSuggestionStatusAction = orgAction
+  .metadata({})
+  .inputSchema(
+    z.object({
+      suggestionId: z.string(),
+      status: z.enum(["accepted", "rejected"]),
+    }),
+  )
+  .action(async ({ parsedInput: { suggestionId, status }, ctx: { org } }) => {
+    // Verify the suggestion belongs to the org
+    const suggestion = await prisma.contentSuggestion.findFirst({
+      where: {
+        id: suggestionId,
+        auditPage: {
+          audit: {
+            site: {
+              organizationId: org.id,
+            },
+          },
+        },
+      },
+    });
+
+    if (!suggestion) {
+      throw new ActionError("Suggestion not found.");
+    }
+
+    return prisma.contentSuggestion.update({
+      where: { id: suggestionId },
+      data: { status },
+    });
+  });
