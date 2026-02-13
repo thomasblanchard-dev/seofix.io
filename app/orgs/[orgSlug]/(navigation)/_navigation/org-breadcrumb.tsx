@@ -8,6 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useBreadcrumbLabels } from "@/features/breadcrumb/breadcrumb-labels";
 import { Home } from "lucide-react";
 import { useParams, usePathname } from "next/navigation";
 import { Fragment } from "react";
@@ -15,6 +16,7 @@ import { Fragment } from "react";
 export default function OrgBreadcrumb() {
   const pathname = usePathname();
   const params = useParams();
+  const { labels } = useBreadcrumbLabels();
 
   const paths = pathname.split("/").filter(Boolean);
   const basePath = `/orgs/${params.orgSlug}`;
@@ -33,7 +35,7 @@ export default function OrgBreadcrumb() {
           const isLast = index === paths.slice(2).length - 1;
           const currentPath = `/${paths.slice(0, index + 3).join("/")}`;
 
-          const displayName = path;
+          const displayName = labels[path] ?? path;
 
           return (
             <Fragment key={path + index}>

@@ -1,3 +1,4 @@
+import { BreadcrumbLabel } from "@/features/breadcrumb/breadcrumb-labels";
 import { Layout, LayoutContent } from "@/features/page/layout";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { getSite } from "@/query/site/get-site";
@@ -17,6 +18,7 @@ export default async function SiteLayout(
 
   return (
     <Layout size="lg">
+      <BreadcrumbLabel segment={params.siteId} label={site.name} />
       <LayoutContent className="flex flex-col gap-4">
         <SiteTabsNav siteName={site.name} />
         {props.children}

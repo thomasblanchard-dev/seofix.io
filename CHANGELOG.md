@@ -2,6 +2,7 @@
 
 ## 2026-02-13
 
+FIX: Display site name instead of UUID in org breadcrumb using breadcrumb labels context
 FEATURE: Update logo to rising bar chart icon and replace favicon with new SVG logo
 REFACTOR: Migrate all model IDs from nanoid(11) to UUID for standardized ID generation
 REFACTOR: Rename src/lib/inngest to src/lib/jobs
