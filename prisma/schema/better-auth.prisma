@@ -3,7 +3,7 @@
 // `npx @better-auth/cli generate --output prisma/schema/better-auth.prisma`
 
 model User {
-  id              String   @id
+  id              String   @id @default(uuid())
   name            String
   email           String
   emailVerified   Boolean
@@ -29,7 +29,7 @@ model User {
 }
 
 model Session {
-  id                   String   @id
+  id                   String   @id @default(uuid())
   expiresAt            DateTime
   token                String
   createdAt            DateTime
@@ -48,7 +48,7 @@ model Session {
 }
 
 model Account {
-  id                    String    @id
+  id                    String    @id @default(uuid())
   accountId             String
   providerId            String
   userId                String
@@ -68,7 +68,7 @@ model Account {
 }
 
 model Verification {
-  id         String    @id
+  id         String    @id @default(uuid())
   identifier String
   value      String
   expiresAt  DateTime
@@ -80,7 +80,7 @@ model Verification {
 }
 
 model Organization {
-  id               String        @id
+  id               String        @id @default(uuid())
   name             String
   slug             String?
   logo             String?
@@ -98,7 +98,7 @@ model Organization {
 }
 
 model Member {
-  id             String       @id
+  id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userId         String
@@ -112,7 +112,7 @@ model Member {
 }
 
 model Invitation {
-  id             String       @id
+  id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   email          String
@@ -130,7 +130,7 @@ model Invitation {
 }
 
 model Subscription {
-  id                   String       @id
+  id                   String       @id @default(uuid())
   plan                 String
   referenceId          String       @unique
   organization         Organization @relation(fields: [referenceId], references: [id], onDelete: Cascade)

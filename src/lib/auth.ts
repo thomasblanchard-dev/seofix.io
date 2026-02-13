@@ -54,6 +54,7 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user, _req) => {
+          logger.info("Creating user", { user });
           await setupResendCustomer(user);
 
           const emailName = user.email.slice(0, 8);

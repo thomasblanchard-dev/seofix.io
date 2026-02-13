@@ -1,13 +1,13 @@
 export const SiteConfig = {
-  title: "SeoFix",
+  title: "SEOFix",
   description:
     "Automatically audit your website, detect SEO issues, and generate fixes and optimized content to improve traffic and rankings.",
   prodUrl: "https://seofix.io",
   appId: "seofix",
   domain: "seofix.io",
-  appIcon: "/images/icon.png",
+  appIcon: "/images/icon.svg",
   company: {
-    name: "SEOfix",
+    name: "SEOFix",
     address: "Made with care by Thomas Blanchard",
   },
   brand: {
