@@ -2,6 +2,12 @@
 
 ## 2026-02-14
 
+FIX: Remove duplicate site title on detail page - move delete button to shared tab header
+FEATURE: Redirect to site detail page after adding a site from the dialog
+FEATURE: Add delete site with confirm dialog - delete button on site detail page, dropdown context menu on site cards in listing, reusable useDeleteSite hook
+FEATURE: Auto-create site from landing page CTA URL - create site server-side, show toast, and redirect to site detail page instead of opening dialog
+FIX: Fix hero form to pass entered URL through the auth flow - normalize domains without protocol, preserve URL in query params for both logged-in and visitor flows
+FIX: Fix landing page "Audit my site" and "Start free audit" CTAs - redirect logged-in users to /orgs, visitors to /auth/signin with callbackUrl, and fix signin page to respect callbackUrl for already-authenticated users
 FEATURE: Add Privacy Policy and Terms of Service legal pages with full content
 FIX: Rework bento grid mockups with richer content - table-like crawler, score breakdown bars, detailed issue list, before/after meta tags, keyword table with volume/difficulty
 FEATURE: Rework landing page - reduce from 20 to 10 sections, add URL input hero CTA, how-it-works section, SEOfix bento grid, streamlined testimonials

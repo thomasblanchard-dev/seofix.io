@@ -3,30 +3,48 @@
 import { CircleSvg } from "@/components/svg/circle-svg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSession } from "@/lib/auth-client";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Typography } from "../../components/nowts/typography";
 
-const HeroForm = () => {
+const normalizeUrl = (input: string): string => {
+  const trimmed = input.trim();
+  if (!trimmed) return trimmed;
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+};
+
+export const HeroForm = () => {
   const [url, setUrl] = useState("");
   const router = useRouter();
+  const session = useSession();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (url.trim()) {
-      router.push(`/signin?url=${encodeURIComponent(url)}`);
+    const normalized = normalizeUrl(url);
+    if (!normalized) return;
+
+    const encodedUrl = encodeURIComponent(normalized);
+
+    if (session.data?.user) {
+      router.push(`/orgs?url=${encodedUrl}`);
+    } else {
+      const callbackUrl = encodeURIComponent(`/orgs?url=${encodedUrl}`);
+      router.push(`/auth/signin?callbackUrl=${callbackUrl}`);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full max-w-md gap-2">
       <Input
-        type="url"
+        type="text"
         placeholder="https://yourwebsite.com"
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        required
         className="flex-1"
       />
       <Button type="submit" size="lg">

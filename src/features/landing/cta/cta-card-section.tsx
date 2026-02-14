@@ -3,10 +3,16 @@
 import { Typography } from "@/components/nowts/typography";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useSession } from "@/lib/auth-client";
 import Link from "next/link";
 import { SectionLayout } from "../section-layout";
 
 export function CTASectionCard() {
+  const session = useSession();
+  const href = session.data?.user
+    ? "/orgs"
+    : `/auth/signin?callbackUrl=${encodeURIComponent("/orgs")}`;
+
   return (
     <SectionLayout>
       <Card className="relative isolate overflow-hidden py-24 text-center shadow-2xl lg:rounded-3xl">
@@ -20,7 +26,7 @@ export function CTASectionCard() {
           Get your free audit in under 2 minutes.
         </Typography>
         <div className="mt-10 flex items-center justify-center">
-          <Link href="/signin" className={buttonVariants({ size: "lg" })}>
+          <Link href={href} className={buttonVariants({ size: "lg" })}>
             Start free audit
           </Link>
         </div>

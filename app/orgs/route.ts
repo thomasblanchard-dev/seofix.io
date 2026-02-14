@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
  * 💡 If you want to redirect user to organization page, redirect them to `/orgs`
  * 💡 If you want them to redirect to a specific organization, redirect them to `/orgs/orgSlug`
  */
-export const GET = async () => {
+export const GET = async (request: Request) => {
   const user = await getUser();
 
   if (!user) {
@@ -34,7 +34,11 @@ export const GET = async () => {
     return NextResponse.redirect(`${getServerUrl()}/orgs/new`);
   }
 
-  return NextResponse.redirect(
-    `${getServerUrl()}/orgs/${member.organization.slug}`,
-  );
+  const { searchParams } = new URL(request.url);
+  const url = searchParams.get("url");
+  const redirectUrl = url
+    ? `${getServerUrl()}/orgs/${member.organization.slug}/sites?url=${encodeURIComponent(url)}`
+    : `${getServerUrl()}/orgs/${member.organization.slug}`;
+
+  return NextResponse.redirect(redirectUrl);
 };

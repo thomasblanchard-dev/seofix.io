@@ -1,8 +1,9 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Typography } from "@/components/nowts/typography";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SiteWithLatestAudit } from "@/query/site/get-sites";
-import { ArrowRight, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import Link from "next/link";
+import { SiteCardMenu } from "./site-card-menu";
 
 type SitesListProps = {
   sites: SiteWithLatestAudit[];
@@ -46,7 +47,7 @@ export function SitesList({ sites, orgSlug }: SitesListProps) {
                 <CardTitle className="truncate text-sm font-medium">
                   {site.name}
                 </CardTitle>
-                <ArrowRight className="text-muted-foreground size-4" />
+                <SiteCardMenu siteId={site.id} siteName={site.name} />
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <Typography className="text-muted-foreground truncate text-xs">

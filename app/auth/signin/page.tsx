@@ -20,19 +20,25 @@ export const metadata: Metadata = {
     "Sign in to your account to access testimonials and manage your projects.",
 };
 
-export default function Page() {
+export default function Page(props: PageProps<"/auth/signin">) {
   return (
     <Suspense fallback={null}>
-      <AuthSignInPage />
+      <AuthSignInPage {...props} />
     </Suspense>
   );
 }
 
-async function AuthSignInPage() {
+async function AuthSignInPage(props: PageProps<"/auth/signin">) {
   const user = await getUser();
 
   if (user) {
-    redirect("/account");
+    const searchParams = await props.searchParams;
+    const callbackUrl =
+      typeof searchParams.callbackUrl === "string" &&
+      searchParams.callbackUrl.startsWith("/")
+        ? searchParams.callbackUrl
+        : "/orgs";
+    redirect(callbackUrl);
   }
 
   const providers = Object.keys(SocialProviders ?? {});

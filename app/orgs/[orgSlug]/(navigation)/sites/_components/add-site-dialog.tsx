@@ -15,23 +15,24 @@ import { CreateSiteSchema } from "@/features/sites/site.schema";
 import { resolveActionResult } from "@/lib/actions/actions-utils";
 import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 export function AddSiteDialog() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const params = useParams<{ orgSlug: string }>();
 
   const mutation = useMutation({
     mutationFn: async (values: { url: string; name: string }) => {
       return resolveActionResult(createSiteAction(values));
     },
-    onSuccess: () => {
+    onSuccess: (site) => {
       toast.success("Site added successfully.");
       form.reset();
       setOpen(false);
-      router.refresh();
+      router.push(`/orgs/${params.orgSlug}/sites/${site.id}`);
     },
     onError: (error) => {
       toast.error(error.message);

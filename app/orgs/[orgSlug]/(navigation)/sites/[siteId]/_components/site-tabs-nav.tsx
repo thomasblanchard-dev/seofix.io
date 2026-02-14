@@ -1,9 +1,10 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Typography } from "@/components/nowts/typography";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
+import { DeleteSiteButton } from "./delete-site-button";
 
 type SiteTabsNavProps = {
   siteName: string;
@@ -38,7 +39,14 @@ export function SiteTabsNav({ siteName }: SiteTabsNavProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Typography variant="h2">{siteName}</Typography>
+      <div className="flex items-center justify-between">
+        <Typography variant="h2">{siteName}</Typography>
+        <DeleteSiteButton
+          siteId={siteId}
+          siteName={siteName}
+          orgSlug={orgSlug}
+        />
+      </div>
       <Tabs value={activeTab}>
         <TabsList>
           {tabs.map((tab) => (
