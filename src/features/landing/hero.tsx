@@ -45,7 +45,7 @@ export const HeroForm = () => {
         placeholder="https://yourwebsite.com"
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        className="flex-1"
+        className="flex-1 h-auto"
       />
       <Button type="submit" size="lg">
         Audit my site

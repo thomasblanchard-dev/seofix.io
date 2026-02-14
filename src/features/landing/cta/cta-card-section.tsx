@@ -16,14 +16,12 @@ export function CTASectionCard() {
   return (
     <SectionLayout>
       <Card className="relative isolate overflow-hidden py-24 text-center shadow-2xl lg:rounded-3xl">
-        <Typography
-          as="h2"
-          className="text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl"
-        >
-          Ready to fix your SEO?
-        </Typography>
-        <Typography className="mx-auto mt-6 max-w-xl text-lg/8 text-pretty text-gray-300">
-          Get your free audit in under 2 minutes.
+        <Typography variant="h3">
+          <Typography variant="h2" as="span">
+            Ready to fix your SEO?
+          </Typography>
+          <br />
+          <span className="text-muted-foreground">Get your free audit in under 2 minutes.</span>
         </Typography>
         <div className="mt-10 flex items-center justify-center">
           <Link href={href} className={buttonVariants({ size: "lg" })}>
