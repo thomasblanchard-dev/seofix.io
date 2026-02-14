@@ -1,12 +1,9 @@
 import type { Subscription } from "@/generated/prisma";
 import { logger } from "@/lib/logger";
 import {
-  Clock,
-  FolderArchive,
-  HardDrive,
+  GlobeIcon,
   HeadphonesIcon,
   Search,
-  Shield,
   Sparkles,
   Users,
   Zap,
@@ -140,7 +137,7 @@ export const LIMITS_CONFIG: Record<
   }
 > = {
   projects: {
-    icon: FolderArchive,
+    icon: GlobeIcon,
     getLabel: (value: number) =>
       `${value} ${value === 1 ? "Site" : "Sites"}`,
     description: "Create and manage sites",
