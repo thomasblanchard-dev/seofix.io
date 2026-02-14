@@ -2,6 +2,7 @@
 
 ## 2026-02-14
 
+FEATURE: Add Privacy Policy and Terms of Service legal pages with full content
 FIX: Rework bento grid mockups with richer content - table-like crawler, score breakdown bars, detailed issue list, before/after meta tags, keyword table with volume/difficulty
 FEATURE: Rework landing page - reduce from 20 to 10 sections, add URL input hero CTA, how-it-works section, SEOfix bento grid, streamlined testimonials
 FEATURE: Rewrite bento section with 5 SEOfix-specific cards (crawler, health score, issue detection, content generation, keywords) with animated mockups
