@@ -1,17 +1,15 @@
 "use client";
 
 import { BentoGrid, BentoGridItem } from "@/components/nowts/bentoo";
-import { Loader } from "@/components/nowts/loader";
-import { Typography } from "@/components/nowts/typography";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
+  AlertTriangle,
   BarChart3,
-  Calendar,
-  CalendarCheck,
-  CheckCircle,
+  Check,
+  Globe,
+  Search,
   Sparkles,
-  X,
 } from "lucide-react";
 import type { Variants } from "motion/react";
 import { motion } from "motion/react";
@@ -36,9 +34,225 @@ export function BentoGridSection() {
   );
 }
 
-const Skeleton1 = () => {
-  const variants: Variants = {
-    initial: { opacity: 0 },
+const pages = [
+  { url: "/", status: "ok", issues: 0 },
+  { url: "/about", status: "ok", issues: 1 },
+  { url: "/blog", status: "warn", issues: 3 },
+  { url: "/pricing", status: "ok", issues: 0 },
+  { url: "/contact", status: "error", issues: 2 },
+  { url: "/blog/seo-tips", status: "ok", issues: 1 },
+];
+
+const WebsiteCrawler = () => {
+  const rowVariants: Variants = {
+    initial: { opacity: 0.6 },
+    animate: { opacity: 1 },
+  };
+
+  const checkVariants: Variants = {
+    initial: { scale: 0 },
+    animate: { scale: 1 },
+  };
+
+  return (
+    <motion.div
+      initial="initial"
+      whileHover="animate"
+      className="border-border flex h-full flex-col gap-0 overflow-hidden rounded-lg border"
+    >
+      <div className="border-border bg-muted/50 flex items-center gap-2 border-b px-3 py-1.5">
+        <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+        <span className="text-muted-foreground text-[10px] font-medium">
+          Crawling 24 pages...
+        </span>
+      </div>
+      {pages.map((page, i) => (
+        <motion.div
+          key={i}
+          variants={rowVariants}
+          transition={{ delay: i * 0.05 }}
+          className="border-border/50 flex items-center justify-between border-b px-3 py-1.5 last:border-b-0"
+        >
+          <span className="text-muted-foreground font-mono text-xs">
+            {page.url}
+          </span>
+          <div className="flex items-center gap-2">
+            {page.issues > 0 && (
+              <span
+                className={cn(
+                  "text-[10px]",
+                  page.status === "error"
+                    ? "text-red-400"
+                    : page.status === "warn"
+                      ? "text-amber-400"
+                      : "text-muted-foreground",
+                )}
+              >
+                {page.issues} issue{page.issues > 1 ? "s" : ""}
+              </span>
+            )}
+            <motion.div
+              variants={checkVariants}
+              transition={{ delay: i * 0.08 }}
+            >
+              <Check
+                className={cn(
+                  "h-3 w-3",
+                  page.status === "error"
+                    ? "text-red-400"
+                    : page.status === "warn"
+                      ? "text-amber-400"
+                      : "text-green-400",
+                )}
+              />
+            </motion.div>
+          </div>
+        </motion.div>
+      ))}
+    </motion.div>
+  );
+};
+
+const SEOHealthScore = () => {
+  const categories = [
+    { label: "Technical", score: 92, color: "bg-green-500" },
+    { label: "Content", score: 78, color: "bg-amber-500" },
+    { label: "Links", score: 95, color: "bg-green-500" },
+    { label: "Performance", score: 83, color: "bg-amber-500" },
+  ];
+
+  const barVariants: Variants = {
+    initial: { width: "0%" },
+    animate: { width: "100%" },
+  };
+
+  return (
+    <motion.div
+      initial="initial"
+      whileInView="animate"
+      viewport={{ once: false, amount: 0.5 }}
+      className="flex h-full flex-col items-center justify-center gap-3"
+    >
+      <div className="text-primary text-5xl font-bold">87</div>
+      <div className="text-muted-foreground text-xs">/100</div>
+      <div className="mt-1 flex w-full flex-col gap-2 px-2">
+        {categories.map((cat, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="text-muted-foreground w-20 text-right text-[10px]">
+              {cat.label}
+            </span>
+            <div className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full">
+              <motion.div
+                variants={barVariants}
+                transition={{ duration: 0.8, delay: i * 0.15 }}
+                className={cn("h-full rounded-full", cat.color)}
+                style={{ maxWidth: `${cat.score}%` }}
+              />
+            </div>
+            <span className="text-muted-foreground w-6 text-[10px]">
+              {cat.score}
+            </span>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+};
+
+const issuesList = [
+  {
+    severity: "Critical",
+    color: "bg-red-500/15 text-red-500 border-red-500/20",
+    text: "Missing meta description on 5 pages",
+  },
+  {
+    severity: "Critical",
+    color: "bg-red-500/15 text-red-500 border-red-500/20",
+    text: "3 broken internal links detected",
+  },
+  {
+    severity: "Warning",
+    color: "bg-amber-500/15 text-amber-500 border-amber-500/20",
+    text: "Images missing alt attributes",
+  },
+  {
+    severity: "Info",
+    color: "bg-blue-500/15 text-blue-500 border-blue-500/20",
+    text: "Consider adding Open Graph tags",
+  },
+];
+
+const IssueDetection = () => {
+  return (
+    <div className="flex h-full flex-col gap-2">
+      {issuesList.map((issue, i) => (
+        <div
+          key={i}
+          className="border-border/50 bg-muted/30 flex items-start gap-2 rounded-md border px-2.5 py-1.5"
+        >
+          <Badge
+            variant="outline"
+            className={cn("shrink-0 px-1.5 py-0 text-[10px]", issue.color)}
+          >
+            {issue.severity}
+          </Badge>
+          <span className="text-muted-foreground text-[11px] leading-tight">
+            {issue.text}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const AIContentGeneration = () => {
+  return (
+    <div className="flex h-full flex-col gap-2">
+      <div className="border-border bg-muted/30 rounded-md border p-2.5 opacity-50">
+        <div className="text-muted-foreground mb-1 text-[10px] font-medium tracking-wider uppercase">
+          Current title
+        </div>
+        <div className="text-muted-foreground text-xs line-through">
+          My Awesome Website - Home Page
+        </div>
+        <div className="text-muted-foreground mt-1.5 mb-1 text-[10px] font-medium tracking-wider uppercase">
+          Current description
+        </div>
+        <div className="text-muted-foreground text-xs line-through">
+          Welcome to our website. We do stuff.
+        </div>
+      </div>
+      <div className="rounded-md border border-green-500/30 bg-green-500/5 p-2.5">
+        <div className="mb-1 flex items-center gap-1">
+          <Sparkles className="h-2.5 w-2.5 text-green-500" />
+          <span className="text-[10px] font-medium tracking-wider text-green-500 uppercase">
+            AI optimized
+          </span>
+        </div>
+        <div className="text-xs font-medium text-green-400">
+          Professional Web Solutions | Expert Services & Results
+        </div>
+        <div className="mt-1.5 text-[10px] text-green-400/70">
+          Transform your online presence with proven strategies. Get measurable
+          results with our expert team. Free consultation available.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const keywordsList = [
+  { word: "seo audit tool", volume: "2.4K", difficulty: "Low" },
+  { word: "website analyzer", volume: "1.8K", difficulty: "Low" },
+  { word: "fix seo issues", volume: "1.2K", difficulty: "Med" },
+  { word: "seo score checker", volume: "3.1K", difficulty: "Low" },
+  { word: "broken link checker", volume: "2.1K", difficulty: "Med" },
+  { word: "rank tracking", volume: "4.2K", difficulty: "High" },
+];
+
+const KeywordRecommendations = () => {
+  const rowVariants: Variants = {
+    initial: { opacity: 0.5 },
     animate: { opacity: 1 },
   };
 
@@ -46,279 +260,85 @@ const Skeleton1 = () => {
     <motion.div
       initial="initial"
       whileHover="animate"
-      className="flex h-full flex-col gap-2"
+      className="border-border flex h-full flex-col gap-0 overflow-hidden rounded-lg border"
     >
-      <motion.div className="border-border bg-background flex flex-row items-start gap-2 rounded-2xl border p-3">
-        <img
-          alt="avatar"
-          src="https://melvynx.com/_next/image?url=%2Fimages%2Fmy-face.png&w=828&q=75"
-          className="size-6 shrink-0 rounded-full"
-        />
-        <div>
-          <p className="text-xs text-neutral-500">
-            Create a Thread to announce Now.ts
-          </p>
-        </div>
-      </motion.div>
-      <motion.div
-        variants={variants}
-        className="border-border bg-background flex flex-row items-start justify-end gap-2 rounded-2xl border p-3"
-      >
-        <p className="text-xs text-neutral-500">
-          Today I announced my new project, Now.TS, the perfect way to create
-          professional Next.js application in days.
-        </p>
-        <div className="size-6 shrink-0 rounded-full bg-gradient-to-r from-pink-500 to-violet-500" />
-      </motion.div>
-    </motion.div>
-  );
-};
-
-const Skeleton2 = () => {
-  const variants: Variants = {
-    initial: { opacity: 0, y: -10 },
-    animate: { opacity: 1, y: 0 },
-  };
-  return (
-    <motion.div
-      initial="initial"
-      whileHover="animate"
-      className="flex h-full flex-col gap-2"
-    >
-      <motion.div>
-        <Alert variant="default" className="">
-          <Loader size={20} />
-          <AlertTitle>Schedule your threads...</AlertTitle>
-        </Alert>
-      </motion.div>
-      <motion.div variants={variants}>
-        <Alert variant="success" className="">
-          <CheckCircle size={20} />
-          <AlertTitle>Your threads are now scheduled for 7:00 AM</AlertTitle>
-        </Alert>
-      </motion.div>
-    </motion.div>
-  );
-};
-const Skeleton3 = () => {
-  const variants = {
-    initial: {
-      backgroundPosition: "0 50%",
-    },
-    animate: {
-      backgroundPosition: ["0, 50%", "100% 50%", "0 50%"],
-    },
-  };
-  return (
-    <motion.div
-      initial="initial"
-      animate="animate"
-      variants={variants}
-      transition={{
-        duration: 5,
-        repeat: Infinity,
-        repeatType: "reverse",
-      }}
-      className="dark:bg-dot-white/[0.2] bg-dot-black/[0.2] flex size-full min-h-24 flex-1 flex-col space-y-2 rounded-lg"
-      style={{
-        background:
-          "linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab)",
-        backgroundSize: "400% 400%",
-      }}
-    >
-      <motion.div className="size-full rounded-lg"></motion.div>
-    </motion.div>
-  );
-};
-const Skeleton4 = () => {
-  const first = {
-    initial: {
-      x: 20,
-      rotate: -5,
-    },
-    hover: {
-      x: 0,
-      rotate: 0,
-    },
-  };
-  const second = {
-    initial: {
-      x: -20,
-      rotate: 5,
-    },
-    hover: {
-      x: 0,
-      rotate: 0,
-    },
-  };
-  return (
-    <motion.div
-      initial="initial"
-      animate="animate"
-      whileHover="hover"
-      className="flex flex-1 flex-row gap-4"
-    >
-      <motion.div
-        variants={first}
-        className="border-border bg-background flex h-full w-1/3 flex-col items-center justify-center rounded-2xl border p-4"
-      >
-        <Typography variant="large">+123 followers</Typography>
-        <Typography variant={"muted"}>In the last 30 days</Typography>
-        <Typography variant={"muted"} className="text-green-500">
-          +12%
-        </Typography>
-      </motion.div>
-      <motion.div className="border-border bg-background flex h-full w-1/3 flex-col items-center justify-center rounded-2xl border p-4">
-        <Typography variant="large">+1.4 M Views</Typography>
-        <Typography variant={"muted"}>In the last 30 days</Typography>
-        <Typography variant={"muted"} className="text-green-500">
-          +21%
-        </Typography>
-      </motion.div>
-      <motion.div
-        variants={second}
-        className="border-border bg-background flex h-full w-1/3 flex-col items-center justify-center rounded-2xl border p-4"
-      >
-        <Typography variant="large">1244 likes</Typography>
-        <Typography variant="large">766 replis</Typography>
-        <Typography variant={"muted"}>In the last 30 days</Typography>
-        <Typography variant={"muted"} className="text-green-500">
-          +12%
-        </Typography>
-      </motion.div>
-    </motion.div>
-  );
-};
-
-const Skeleton5 = () => {
-  const variants = {
-    initial: {
-      x: 0,
-    },
-    animate: {
-      x: 10,
-      rotate: 5,
-      transition: {
-        duration: 0.2,
-      },
-    },
-  };
-  const variantsSecond = {
-    initial: {
-      x: 0,
-    },
-    animate: {
-      x: -10,
-      rotate: -5,
-      transition: {
-        duration: 0.2,
-      },
-    },
-  };
-
-  return (
-    <motion.div
-      initial="initial"
-      whileHover="animate"
-      className="flex flex-col gap-2"
-    >
-      <motion.div
-        variants={variants}
-        className="border-border bg-background flex flex-row items-start gap-2 rounded-2xl border p-3"
-      >
-        <img
-          src="https://melvynx.com/_next/image?url=%2Fimages%2Fmy-face.png&w=828&q=75"
-          alt="avatar"
-          height="100"
-          width="100"
-          className="size-10 rounded-full"
-        />
-        <p className="text-xs text-neutral-500">
-          What I need to do to get more followers ?
-        </p>
-      </motion.div>
-      <motion.div
-        variants={variantsSecond}
-        className="border-border bg-background flex flex-row items-start justify-end gap-2 rounded-2xl border p-3"
-      >
-        <div>
-          <p className="text-xs text-neutral-500">Searching...</p>
-          <motion.p
-            className="text-xs text-neutral-500"
-            variants={{
-              initial: {
-                opacity: 0,
-              },
-              animate: {
-                opacity: 1,
-              },
-            }}
-          >
-            Based on the Threads activity of the past 30 days, you should focus
-            creating content on Next.js
-          </motion.p>
-        </div>
-        <div className="size-6 shrink-0 rounded-full bg-gradient-to-r from-pink-500 to-violet-500" />
-      </motion.div>
+      <div className="border-border bg-muted/50 grid grid-cols-3 gap-2 border-b px-3 py-1.5">
+        <span className="text-muted-foreground text-[10px] font-medium">
+          Keyword
+        </span>
+        <span className="text-muted-foreground text-center text-[10px] font-medium">
+          Volume
+        </span>
+        <span className="text-muted-foreground text-right text-[10px] font-medium">
+          Difficulty
+        </span>
+      </div>
+      {keywordsList.map((kw, i) => (
+        <motion.div
+          key={i}
+          variants={rowVariants}
+          transition={{ delay: i * 0.04 }}
+          className="border-border/50 grid grid-cols-3 gap-2 border-b px-3 py-1.5 last:border-b-0"
+        >
+          <span className="text-foreground/80 text-xs">{kw.word}</span>
+          <span className="text-muted-foreground text-center text-xs">
+            {kw.volume}
+          </span>
+          <div className="flex justify-end">
+            <Badge
+              variant="outline"
+              className={cn(
+                "px-1.5 py-0 text-[10px]",
+                kw.difficulty === "Low"
+                  ? "border-green-500/30 text-green-500"
+                  : kw.difficulty === "Med"
+                    ? "border-amber-500/30 text-amber-500"
+                    : "border-red-500/30 text-red-500",
+              )}
+            >
+              {kw.difficulty}
+            </Badge>
+          </div>
+        </motion.div>
+      ))}
     </motion.div>
   );
 };
 
 const items = [
   {
-    title: "AI Content Generation",
-    description: (
-      <span className="text-sm">
-        Experience the power of AI in generating unique content.
-      </span>
-    ),
-    header: <Skeleton1 />,
+    title: "Website Crawler",
+    description: "Automatically scan your entire site for technical SEO issues",
+    header: <WebsiteCrawler />,
+    className: "md:col-span-2",
+    icon: <Globe size={20} />,
+  },
+  {
+    title: "SEO Health Score",
+    description: "Get a clear score showing exactly where you stand",
+    header: <SEOHealthScore />,
     className: "md:col-span-1",
+    icon: <BarChart3 size={20} />,
+  },
+  {
+    title: "Issue Detection",
+    description: "Prioritized issues ranked by impact on your rankings",
+    header: <IssueDetection />,
+    className: "md:col-span-1",
+    icon: <AlertTriangle size={20} />,
+  },
+  {
+    title: "AI Content Generation",
+    description: "Get optimized titles and meta descriptions instantly",
+    header: <AIContentGeneration />,
+    className: "md:col-span-2",
     icon: <Sparkles size={20} />,
   },
   {
-    title: "Schedule with ease",
-    description: (
-      <span className="text-sm">
-        We help you schedule your threads with ease.
-      </span>
-    ),
-    header: <Skeleton2 />,
-    className: "md:col-span-1",
-    icon: <Calendar size={20} />,
-  },
-  {
-    title: "Calendar View",
-    description: (
-      <span className="text-sm">
-        See what you have planned for the day with our calendar view.
-      </span>
-    ),
-    header: <Skeleton3 />,
-    className: "md:col-span-1",
-    icon: <CalendarCheck size={20} />,
-  },
-  {
-    title: "Threads Analysis",
-    description: (
-      <span className="text-sm">
-        Understand your threads with our powerful analytics.
-      </span>
-    ),
-    header: <Skeleton4 />,
-    className: "md:col-span-2",
-    icon: <BarChart3 size={20} />,
-  },
-
-  {
-    title: "See what works",
-    description: (
-      <span className="text-sm">
-        Understand the hype and trends with our powerful research tools.
-      </span>
-    ),
-    header: <Skeleton5 />,
-    className: "md:col-span-1",
-    icon: <X className="size-4 text-neutral-500" />,
+    title: "Keyword Recommendations",
+    description: "Discover high-impact keywords tailored to your niche",
+    header: <KeywordRecommendations />,
+    className: "md:col-span-3",
+    icon: <Search size={20} />,
   },
 ];

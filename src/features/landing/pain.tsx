@@ -1,46 +1,59 @@
-"use client";
-
+import { Clock, DollarSign, HelpCircle } from "lucide-react";
 import { Typography } from "@/components/nowts/typography";
+import { Card } from "@/components/ui/card";
 import { SectionLayout } from "./section-layout";
 
 export const PainSection = () => {
+  const painPoints = [
+    {
+      icon: Clock,
+      title: "Wasting hours on complex tools",
+      description:
+        "Traditional SEO tools overwhelm you with data and jargon. You spend more time learning the tool than fixing your site.",
+    },
+    {
+      icon: DollarSign,
+      title: "Paying agencies thousands per month",
+      description:
+        "SEO agencies charge premium rates for audits you could automate. Most small businesses can't justify the cost.",
+    },
+    {
+      icon: HelpCircle,
+      title: "No idea what to fix first",
+      description:
+        "Even when you find issues, there's no clear priority. You waste effort on changes that barely move the needle.",
+    },
+  ];
+
   return (
     <SectionLayout
-      variant="card"
+      variant="transparent"
       size="base"
-      className="flex flex-col items-center justify-center gap-4"
+      className="flex flex-col items-center justify-center gap-12"
     >
-      <div className="flex w-full flex-col items-center gap-3 lg:gap-4 xl:gap-6">
-        <Typography variant="h1">
-          Your website is losing organic traffic...
+      <div className="flex w-full flex-col items-center gap-4">
+        <Typography variant="h2" className="text-center">
+          SEO shouldn't be this hard
         </Typography>
-        <Typography variant="large">
-          But you don't know what to fix or where to start
+      </div>
+
+      <div className="grid w-full gap-6 md:grid-cols-3">
+        {painPoints.map((point, idx) => {
+          const Icon = point.icon;
+          return (
+            <Card key={idx} className="flex flex-col items-start gap-4 p-6">
+              <Icon className="text-primary h-8 w-8" />
+              <Typography variant="h3">{point.title}</Typography>
+              <Typography variant="muted">{point.description}</Typography>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="flex justify-center pt-4">
+        <Typography variant="lead" className="text-center">
+          There's a better way.
         </Typography>
-        <div className="flex items-start gap-4 max-lg:flex-col">
-          <div className="flex-1 rounded-lg bg-red-500/20 p-4 lg:p-6">
-            <Typography variant="h3" className="text-red-500">
-              Without SEOfix
-            </Typography>
-            <ul className="text-foreground/80 mt-4 ml-4 flex list-disc flex-col gap-2 text-lg">
-              <li>Complex SEO tools overwhelm you with data</li>
-              <li>Paying expensive agencies for audits</li>
-              <li>No clear roadmap for what to fix first</li>
-              <li>Ranking improvements take months or never happen</li>
-            </ul>
-          </div>
-          <div className="flex-1 rounded-lg bg-green-500/20 p-4 lg:p-6">
-            <Typography variant="h3" className="text-green-500">
-              With SEOfix
-            </Typography>
-            <ul className="text-foreground/80 mt-4 ml-4 flex list-disc flex-col gap-2 text-lg">
-              <li>Get a simple SEO health score instantly</li>
-              <li>Prioritized, actionable fixes with clear impact</li>
-              <li>AI-generated content ready to publish</li>
-              <li>See ranking improvements in weeks, not months</li>
-            </ul>
-          </div>
-        </div>
       </div>
     </SectionLayout>
   );

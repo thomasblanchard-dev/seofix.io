@@ -1,8 +1,40 @@
+"use client";
+
 import { CircleSvg } from "@/components/svg/circle-svg";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Typography } from "../../components/nowts/typography";
+
+const HeroForm = () => {
+  const [url, setUrl] = useState("");
+  const router = useRouter();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (url.trim()) {
+      router.push(`/signin?url=${encodeURIComponent(url)}`);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex w-full max-w-md gap-2">
+      <Input
+        type="url"
+        placeholder="https://yourwebsite.com"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        required
+        className="flex-1"
+      />
+      <Button type="submit" size="lg">
+        Audit my site
+      </Button>
+    </form>
+  );
+};
 
 export const Hero = () => {
   return (
@@ -16,32 +48,25 @@ export const Hero = () => {
               variant="h1"
               className="text-5xl font-semibold tracking-tight text-balance sm:text-7xl lg:text-7xl"
             >
-              Audit your SEO, Fix your{" "}
+              Stop guessing. Start{" "}
               <span className="relative inline-block">
-                <span>rankings</span>
+                <span>ranking</span>
                 <CircleSvg className="fill-primary absolute inset-0" />
               </span>
+              .
             </Typography>
             <Typography
               variant="large"
               className="text-muted-foreground mt-8 text-lg font-medium text-pretty sm:text-xl/8"
             >
-              Automatically detect SEO issues, get AI-powered fixes, and
-              generate optimized content. No technical expertise needed.
+              Enter your URL and get an instant SEO audit with AI-powered fixes.
+              No technical expertise needed.
             </Typography>
-            <div className="mt-10 flex items-center justify-center gap-x-6">
-              <Link
-                href="/signin"
-                className={buttonVariants({ size: "lg", variant: "default" })}
-              >
-                Get started
-              </Link>
-              <Link
-                href="#pricing"
-                className={buttonVariants({ size: "lg", variant: "link" })}
-              >
-                Learn more <span aria-hidden="true">→</span>
-              </Link>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4">
+              <HeroForm />
+              <Typography variant="muted" className="text-xs sm:text-sm">
+                Free audit — No credit card required
+              </Typography>
             </div>
           </div>
           <Image
