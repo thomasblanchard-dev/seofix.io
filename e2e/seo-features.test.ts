@@ -260,7 +260,7 @@ test.describe("SEO Features", () => {
       .click();
 
     // Should navigate or show the new site
-    await expect(page.getByText("New Test Site")).toBeVisible({
+    await expect(page.getByRole("heading", { name: "New Test Site" })).toBeVisible({
       timeout: 10000,
     });
 
