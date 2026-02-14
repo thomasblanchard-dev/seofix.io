@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { AuthButtonClient } from "@/features/auth/auth-button-client";
 import { SiteConfig } from "@/site-config";
-import { BookOpen, FileText, Menu, Newspaper } from "lucide-react";
+import { FileText, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,9 +21,7 @@ type NavItem = {
   label: string;
 };
 
-const iconMap: Record<string, typeof BookOpen> = {
-  "/docs": BookOpen,
-  "/posts": Newspaper,
+const iconMap: Record<string, typeof FileText> = {
   "/changelog": FileText,
 };
 

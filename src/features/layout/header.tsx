@@ -7,12 +7,6 @@ export function Header() {
   return (
     <HeaderBase>
       <Link
-        href="/docs"
-        className={buttonVariants({ variant: "ghost", size: "sm" })}
-      >
-        Docs
-      </Link>
-      <Link
         href="/about"
         className={buttonVariants({ variant: "ghost", size: "sm" })}
       >

@@ -93,13 +93,6 @@ export function OrgSidebar({
             <ChangelogDebugActions />
             <UpgradeCard />
             <div className="flex items-center gap-3">
-              <Link
-                href="/docs"
-                className="text-muted-foreground hover:text-foreground text-xs transition-colors"
-                prefetch={false}
-              >
-                Docs
-              </Link>
               {changelogs.length === 0 && (
                 <Link
                   href="/changelog"

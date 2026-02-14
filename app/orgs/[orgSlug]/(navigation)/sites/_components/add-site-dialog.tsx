@@ -19,8 +19,18 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export function AddSiteDialog() {
-  const [open, setOpen] = useState(false);
+export function AddSiteDialog({
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  children,
+}: {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: React.ReactNode;
+} = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = controlledOnOpenChange ?? setInternalOpen;
   const router = useRouter();
   const params = useParams<{ orgSlug: string }>();
 
@@ -53,10 +63,12 @@ export function AddSiteDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="size-4" />
-          Add Site
-        </Button>
+        {children ?? (
+          <Button>
+            <Plus className="size-4" />
+            Add Site
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

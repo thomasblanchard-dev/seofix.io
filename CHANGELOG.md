@@ -2,6 +2,9 @@
 
 ## 2026-02-14
 
+FEATURE: Add site quick action on dashboard now opens the add site dialog directly instead of navigating away
+CHORE: Remove docs and blog posts pages, content, feature files, and all navigation references
+FIX: Sort changelog entries by version (descending) when dates are equal so latest version appears first
 FIX: Remove duplicate site title on detail page - move delete button to shared tab header
 FEATURE: Redirect to site detail page after adding a site from the dialog
 FEATURE: Add delete site with confirm dialog - delete button on site detail page, dropdown context menu on site cards in listing, reusable useDeleteSite hook
