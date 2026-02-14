@@ -13,8 +13,6 @@ import {
 } from "lucide-react";
 
 const DEFAULT_LIMIT = {
-  projects: 5,
-  storage: 10,
   members: 3,
   crawlPages: 50,
   aiCredits: 10,
@@ -84,8 +82,6 @@ export const AUTH_PLANS: AppAuthPlan[] = [
     priceId: process.env.STRIPE_PRO_PLAN_ID ?? "",
     annualDiscountPriceId: process.env.STRIPE_PRO_YEARLY_PLAN_ID ?? "",
     limits: {
-      projects: 20,
-      storage: 50,
       members: 10,
       crawlPages: 500,
       aiCredits: 100,
@@ -118,8 +114,6 @@ export const AUTH_PLANS: AppAuthPlan[] = [
     priceId: process.env.STRIPE_ULTRA_PLAN_ID ?? "",
     annualDiscountPriceId: process.env.STRIPE_ULTRA_YEARLY_PLAN_ID ?? "",
     limits: {
-      projects: 100,
-      storage: 1000,
       members: 100,
       crawlPages: 5000,
       aiCredits: 1000,
@@ -142,17 +136,6 @@ export const LIMITS_CONFIG: Record<
     description: string;
   }
 > = {
-  projects: {
-    icon: FolderArchive,
-    getLabel: (value: number) =>
-      `${value} ${value === 1 ? "Project" : "Projects"}`,
-    description: "Create and manage projects",
-  },
-  storage: {
-    icon: HardDrive,
-    getLabel: (value: number) => `${value} GB Storage`,
-    description: "Cloud storage for your files",
-  },
   members: {
     icon: Users,
     getLabel: (value: number) =>
@@ -184,22 +167,17 @@ export const ADDITIONAL_FEATURES = {
   ],
   pro: [
     {
-      icon: Zap,
-      label: "Priority Support",
-      description: "Get help when you need it most",
-    },
-    {
       icon: HeadphonesIcon,
-      label: "24/7 Customer Service",
-      description: "Round-the-clock assistance",
-    },
-    {
-      icon: Clock,
-      label: "Advanced Analytics",
-      description: "Detailed insights and reporting",
+      label: "Weekday Support",
+      description: "Monday-Friday assistance",
     },
   ],
   ultra: [
+    {
+      icon: HeadphonesIcon,
+      label: "Weekday Support",
+      description: "Monday-Friday assistance",
+    },
     {
       icon: Zap,
       label: "Priority Support",
