@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 const DEFAULT_LIMIT = {
+  projects: 1,
   members: 3,
   crawlPages: 50,
   aiCredits: 10,
@@ -82,6 +83,7 @@ export const AUTH_PLANS: AppAuthPlan[] = [
     priceId: process.env.STRIPE_PRO_PLAN_ID ?? "",
     annualDiscountPriceId: process.env.STRIPE_PRO_YEARLY_PLAN_ID ?? "",
     limits: {
+      projects: 5,
       members: 10,
       crawlPages: 500,
       aiCredits: 100,
@@ -114,6 +116,7 @@ export const AUTH_PLANS: AppAuthPlan[] = [
     priceId: process.env.STRIPE_ULTRA_PLAN_ID ?? "",
     annualDiscountPriceId: process.env.STRIPE_ULTRA_YEARLY_PLAN_ID ?? "",
     limits: {
+      projects: 20,
       members: 100,
       crawlPages: 5000,
       aiCredits: 1000,
@@ -136,6 +139,12 @@ export const LIMITS_CONFIG: Record<
     description: string;
   }
 > = {
+  projects: {
+    icon: FolderArchive,
+    getLabel: (value: number) =>
+      `${value} ${value === 1 ? "Site" : "Sites"}`,
+    description: "Create and manage sites",
+  },
   members: {
     icon: Users,
     getLabel: (value: number) =>
@@ -158,13 +167,7 @@ export const LIMITS_CONFIG: Record<
 
 // Additional features by plan
 export const ADDITIONAL_FEATURES = {
-  free: [
-    {
-      icon: Shield,
-      label: "Basic Security",
-      description: "Standard protection for your data",
-    },
-  ],
+  free: [],
   pro: [
     {
       icon: HeadphonesIcon,
