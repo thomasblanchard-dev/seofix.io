@@ -14,23 +14,14 @@ export function CTASectionCard() {
           as="h2"
           className="text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl"
         >
-          Boost your rankings today
+          Ready to fix your SEO?
         </Typography>
         <Typography className="mx-auto mt-6 max-w-xl text-lg/8 text-pretty text-gray-300">
-          Start your free SEO audit now and discover what's holding back your
-          organic traffic.
+          Get your free audit in under 2 minutes.
         </Typography>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
-          <Link href="#pricing" className={buttonVariants({ size: "lg" })}>
-            Get started
-          </Link>
-
-          <Link
-            href="#"
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-          >
-            Learn more
-            <span aria-hidden="true">→</span>
+        <div className="mt-10 flex items-center justify-center">
+          <Link href="/signin" className={buttonVariants({ size: "lg" })}>
+            Start free audit
           </Link>
         </div>
         <svg

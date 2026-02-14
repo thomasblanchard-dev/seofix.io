@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-02-14
+
+FIX: Rework bento grid mockups with richer content - table-like crawler, score breakdown bars, detailed issue list, before/after meta tags, keyword table with volume/difficulty
+FEATURE: Rework landing page - reduce from 20 to 10 sections, add URL input hero CTA, how-it-works section, SEOfix bento grid, streamlined testimonials
+FEATURE: Rewrite bento section with 5 SEOfix-specific cards (crawler, health score, issue detection, content generation, keywords) with animated mockups
+FEATURE: Create testimonials section with 6 customer testimonial cards in responsive grid
+FEATURE: Update CTA section with new copy and single button linking to signin
+FEATURE: Rewrite hero section with URL input CTA and instant audit signup
+FEATURE: Rewrite pain section with 3 pain point cards and clear call-to-action
+FEATURE: Create new how-it-works section with 3-step process flow visualization
+
 ## 2026-02-13
 
 FEATURE: Add comprehensive E2E tests for SEO features (sites, audits, content suggestions, keywords, generate)
