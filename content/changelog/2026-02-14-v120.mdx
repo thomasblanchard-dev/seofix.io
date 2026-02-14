@@ -1,0 +1,29 @@
+---
+date: 2026-02-14
+version: "1.2.0"
+title: "Site Management & Dashboard UX"
+image: null
+status: published
+---
+
+This release focuses on improving site management workflows, streamlining the dashboard experience, and cleaning up unused sections.
+
+### Features
+
+- **Add site from dashboard**: The "Add a Site" quick action now opens the dialog directly instead of navigating away
+- **Delete site**: Delete sites from the detail page or the card context menu with a confirmation dialog
+- **Auto-create site from CTA**: Entering a URL on the landing page now auto-creates the site and redirects to the detail page
+- **Redirect after adding a site**: Adding a site from the dialog now redirects to the site detail page
+- **Legal pages**: Added Privacy Policy and Terms of Service pages
+
+### Bug Fixes
+
+- **Hero form URL handling**: Entered URLs now pass correctly through the auth flow with proper domain normalization
+- **Landing page CTAs**: "Audit my site" and "Start free audit" buttons now correctly handle logged-in and visitor flows
+- **Changelog sorting**: Entries with the same date are now sorted by version (latest first)
+- **Site detail page**: Removed duplicate title display
+
+### Improvements
+
+- **Simplified navigation**: Removed docs and blog sections to focus on core product features
+- **Landing page bento grid**: Richer mockups with crawler table, score bars, issue list, meta tag comparisons, and keyword data
