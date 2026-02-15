@@ -241,6 +241,12 @@ test.describe("SEO Features", () => {
   });
 
   test("Add Site dialog works", async ({ page }) => {
+    if (siteId) {
+      await prisma.site.delete({ where: { id: siteId } }).catch(() => {
+        // Site may already be deleted by cascade
+      });
+    }
+
     await page.goto(`/orgs/${orgSlug}/sites`);
 
     // Open the Add Site dialog
