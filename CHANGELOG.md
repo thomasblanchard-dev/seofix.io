@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-02-16
+
+FIX: Add bg-grid-color CSS variable for both light mode (subtle black) and dark mode (subtle white)
+
 ## 2026-02-14
 
 FEATURE: Add site quick action on dashboard now opens the add site dialog directly instead of navigating away
