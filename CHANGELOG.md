@@ -2,6 +2,7 @@
 
 ## 2026-02-16
 
+FEATURE: Rework billing usage page to show AI Credits and Crawled Pages with real database queries, progress bars, and tabbed charts
 FIX: Add bg-grid-color CSS variable for both light mode (subtle black) and dark mode (subtle white)
 
 ## 2026-02-14
