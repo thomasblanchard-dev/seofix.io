@@ -4,6 +4,7 @@ import { crawlSite } from "@/lib/seo/crawler";
 import { analyzeSite } from "@/lib/seo/analyzer";
 import { calculateScore } from "@/lib/seo/scorer";
 import { logger } from "@/lib/logger";
+import { queues } from "@/lib/jobs/client";
 
 type CrawlSiteData = {
   auditId: string;
@@ -90,6 +91,9 @@ export async function processCrawlSite(job: Job<CrawlSiteData>) {
         completedAt: new Date(),
       },
     });
+
+    // Queue AI suggestions generation
+    await queues.aiSuggestions.add("generateSuggestions", { auditId });
 
     return { auditId, score: scoreResult.total };
   } catch (error) {
