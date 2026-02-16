@@ -91,6 +91,7 @@ model Organization {
   invitations      Invitation[]
   subscription     Subscription?
   sites            Site[]
+  usage            OrganizationUsage[]
   email            String?
 
   @@unique([slug])

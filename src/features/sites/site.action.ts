@@ -10,6 +10,12 @@ import {
   UpdateSiteSchema,
   GenerateContentSchema,
 } from "./site.schema";
+import {
+  assertCrawlPagesLimit,
+  assertAiCreditsLimit,
+  incrementCrawlPages,
+  incrementAiCredits,
+} from "./usage-limits";
 import { z } from "zod";
 
 export const createSiteAction = orgAction
@@ -89,22 +95,22 @@ export const startAuditAction = orgAction
       throw new ActionError("Site not found.");
     }
 
-    const limits = getPlanLimits(
-      org.subscription?.plan,
-      org.subscription?.overrideLimits as Record<string, number> | undefined,
-    );
+    const { remainingPages, periodStart, periodEnd } =
+      await assertCrawlPagesLimit(org);
 
     const audit = await prisma.audit.create({
       data: {
         siteId,
-        pageLimit: limits.crawlPages,
+        pageLimit: remainingPages,
       },
     });
+
+    await incrementCrawlPages(org.id, periodStart, periodEnd, remainingPages);
 
     await queues.auditCrawl.add("crawl", {
       auditId: audit.id,
       siteUrl: site.url,
-      pageLimit: limits.crawlPages,
+      pageLimit: remainingPages,
     });
 
     return audit;
@@ -122,9 +128,13 @@ export const startNicheAnalysisAction = orgAction
       throw new ActionError("Site not found.");
     }
 
+    const { periodStart, periodEnd } = await assertAiCreditsLimit(org);
+
     const analysis = await prisma.nicheAnalysis.create({
       data: { siteId },
     });
+
+    await incrementAiCredits(org.id, periodStart, periodEnd, 1);
 
     await queues.nicheAnalysis.add("analyze", {
       nicheAnalysisId: analysis.id,
@@ -150,6 +160,8 @@ export const generateContentAction = orgAction
         throw new ActionError("Site not found.");
       }
 
+      const { periodStart, periodEnd } = await assertAiCreditsLimit(org);
+
       const content = await prisma.generatedContent.create({
         data: {
           siteId,
@@ -157,6 +169,8 @@ export const generateContentAction = orgAction
           targetKeyword,
         },
       });
+
+      await incrementAiCredits(org.id, periodStart, periodEnd, 1);
 
       await queues.contentGeneration.add("generate", {
         contentId: content.id,

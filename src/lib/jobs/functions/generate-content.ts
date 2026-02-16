@@ -5,6 +5,7 @@ import {
   generateLandingPage,
 } from "@/lib/seo/ai-suggestions";
 import { logger } from "@/lib/logger";
+// AI credit is tracked at the action level (site.action.ts) before this job runs
 
 type GenerateContentData = {
   contentId: string;

@@ -1,8 +1,13 @@
+import { prisma } from "@/lib/prisma";
 import { dayjs } from "@/lib/dayjs";
 import { getPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { Suspense } from "react";
 import { UsageChart } from "./_components/usage-chart";
+import {
+  getBillingPeriod,
+  getOrCreateUsage,
+} from "@/features/sites/usage-limits";
 
 export default function Page() {
   return (
@@ -19,47 +24,119 @@ async function BillingUsagePage() {
     },
   });
 
-  const billingPeriodStart = org.subscription?.periodStart
-    ? dayjs(org.subscription.periodStart)
-    : dayjs().subtract(30, "day");
-
-  const billingPeriodEnd = billingPeriodStart.add(30, "day");
+  const { periodStart: startDate, periodEnd: endDate } = getBillingPeriod(org);
+  const billingPeriodStart = dayjs(startDate);
+  const billingPeriodEnd = dayjs(endDate);
 
   const planLimits = getPlanLimits(org.subscription?.plan ?? "free");
 
-  // TODO: Replace with actual database queries
-  // const usageByDay = await Promise.all(
-  //   billingPeriod30Days.map(async ({ date, startOfDay, endOfDay }) => {
-  //     const count = await prisma.yourMetric.count({
-  //       where: {
-  //         organizationId: org.id,
-  //         createdAt: { gte: startOfDay, lte: endOfDay },
-  //       },
-  //     });
-  //     return { date, usage: count };
-  //   })
-  // );
+  // Get usage totals from OrganizationUsage table
+  const usage = await getOrCreateUsage(org.id, startDate, endDate);
 
-  // PLACEHOLDER DATA - Replace with real database queries
-  const usageData = Array.from({ length: 30 }, (_, i) => {
-    const date = billingPeriodStart.add(i, "day");
-    // Use deterministic placeholder value based on day index
-    const usage = (i * 7 + 3) % 10;
-    return {
-      date: date.format("YYYY-MM-DD"),
-      usage,
-    };
+  // Get all org site IDs for scoping daily breakdown queries
+  const orgSites = await prisma.site.findMany({
+    where: { organizationId: org.id },
+    select: { id: true },
+  });
+  const siteIds = orgSites.map((s) => s.id);
+
+  // Query daily breakdown data for charts
+  const [audits, nicheAnalyses, generatedContent, contentSuggestions] =
+    await Promise.all([
+      prisma.audit.findMany({
+        where: {
+          siteId: { in: siteIds },
+          createdAt: { gte: startDate, lte: endDate },
+          status: "completed",
+        },
+        select: {
+          pagesScanned: true,
+          createdAt: true,
+        },
+      }),
+      prisma.nicheAnalysis.findMany({
+        where: {
+          siteId: { in: siteIds },
+          createdAt: { gte: startDate, lte: endDate },
+          status: "completed",
+        },
+        select: { createdAt: true },
+      }),
+      prisma.generatedContent.findMany({
+        where: {
+          siteId: { in: siteIds },
+          createdAt: { gte: startDate, lte: endDate },
+          status: "completed",
+        },
+        select: { createdAt: true },
+      }),
+      prisma.contentSuggestion.findMany({
+        where: {
+          auditPage: {
+            audit: {
+              site: {
+                organizationId: org.id,
+              },
+            },
+          },
+          createdAt: { gte: startDate, lte: endDate },
+        },
+        select: { createdAt: true },
+      }),
+    ]);
+
+  const days = Array.from(
+    { length: billingPeriodEnd.diff(billingPeriodStart, "day") + 1 },
+    (_, i) => {
+      const date = billingPeriodStart.add(i, "day");
+      return {
+        date: date.format("YYYY-MM-DD"),
+        startOfDay: date.startOf("day").toDate(),
+        endOfDay: date.endOf("day").toDate(),
+      };
+    },
+  );
+
+  const crawlData = days.map(({ date, startOfDay, endOfDay }) => {
+    const dayUsage = audits
+      .filter((a) => a.createdAt >= startOfDay && a.createdAt <= endOfDay)
+      .reduce((sum, a) => sum + a.pagesScanned, 0);
+    return { date, usage: dayUsage };
   });
 
-  const totalUsage = usageData.reduce((sum, d) => sum + d.usage, 0);
+  const aiCreditData = days.map(({ date, startOfDay, endOfDay }) => {
+    const nicheCount = nicheAnalyses.filter(
+      (n) => n.createdAt >= startOfDay && n.createdAt <= endOfDay,
+    ).length;
+    const contentCount = generatedContent.filter(
+      (c) => c.createdAt >= startOfDay && c.createdAt <= endOfDay,
+    ).length;
+    const suggestionCount = contentSuggestions.filter(
+      (s) => s.createdAt >= startOfDay && s.createdAt <= endOfDay,
+    ).length;
+    return { date, usage: nicheCount + contentCount + suggestionCount };
+  });
 
   return (
     <UsageChart
-      data={usageData}
-      totalUsage={totalUsage}
-      limit={planLimits.projects}
-      billingPeriodStart={billingPeriodStart.toDate()}
-      billingPeriodEnd={billingPeriodEnd.toDate()}
+      metrics={[
+        {
+          key: "crawlPages",
+          label: "Crawled Pages",
+          data: crawlData,
+          totalUsage: usage.crawlPages,
+          limit: planLimits.crawlPages,
+        },
+        {
+          key: "aiCredits",
+          label: "AI Credits",
+          data: aiCreditData,
+          totalUsage: usage.aiCredits,
+          limit: planLimits.aiCredits,
+        },
+      ]}
+      billingPeriodStart={startDate}
+      billingPeriodEnd={endDate}
     />
   );
 }

@@ -5,6 +5,10 @@ import {
   generateMetaSuggestion,
 } from "@/lib/seo/ai-suggestions";
 import { logger } from "@/lib/logger";
+import {
+  checkAiCreditsAvailable,
+  incrementAiCredits,
+} from "@/features/sites/usage-limits";
 
 type GenerateSuggestionsData = {
   auditId: string;
@@ -14,6 +18,19 @@ export async function processGenerateSuggestions(
   job: Job<GenerateSuggestionsData>,
 ) {
   const { auditId } = job.data;
+
+  // Look up the org for this audit
+  const audit = await prisma.audit.findUnique({
+    where: { id: auditId },
+    select: { site: { select: { organizationId: true } } },
+  });
+
+  if (!audit) {
+    logger.error(`Audit ${auditId} not found for suggestion generation`);
+    return { auditId, pagesProcessed: 0 };
+  }
+
+  const organizationId = audit.site.organizationId;
 
   const pages = await prisma.auditPage.findMany({
     where: {
@@ -29,6 +46,8 @@ export async function processGenerateSuggestions(
     take: 20,
   });
 
+  let pagesProcessed = 0;
+
   /* eslint-disable no-await-in-loop */
   for (const page of pages) {
     const suggestions: {
@@ -38,6 +57,15 @@ export async function processGenerateSuggestions(
       suggestedValue: string;
       reasoning: string | null;
     }[] = [];
+
+    // Check AI credits before each title suggestion
+    const titlePeriod = await checkAiCreditsAvailable(organizationId);
+    if (!titlePeriod) {
+      logger.debug(
+        `AI credit limit reached for org ${organizationId}, stopping suggestions`,
+      );
+      break;
+    }
 
     try {
       const titleResult = await generateTitleSuggestion(
@@ -52,11 +80,30 @@ export async function processGenerateSuggestions(
         suggestedValue: titleResult.suggestedTitle,
         reasoning: titleResult.reasoning,
       });
+      await incrementAiCredits(
+        organizationId,
+        titlePeriod.periodStart,
+        titlePeriod.periodEnd,
+        1,
+      );
     } catch (error) {
       logger.debug(
         `Failed to generate title suggestion for ${page.url}:`,
         error,
       );
+    }
+
+    // Check AI credits before each meta suggestion
+    const metaPeriod = await checkAiCreditsAvailable(organizationId);
+    if (!metaPeriod) {
+      logger.debug(
+        `AI credit limit reached for org ${organizationId}, stopping suggestions`,
+      );
+      // Still save title suggestion if generated
+      if (suggestions.length > 0) {
+        await prisma.contentSuggestion.createMany({ data: suggestions });
+      }
+      break;
     }
 
     try {
@@ -72,6 +119,12 @@ export async function processGenerateSuggestions(
         suggestedValue: metaResult.suggestedMeta,
         reasoning: metaResult.reasoning,
       });
+      await incrementAiCredits(
+        organizationId,
+        metaPeriod.periodStart,
+        metaPeriod.periodEnd,
+        1,
+      );
     } catch (error) {
       logger.debug(
         `Failed to generate meta suggestion for ${page.url}:`,
@@ -82,8 +135,10 @@ export async function processGenerateSuggestions(
     if (suggestions.length > 0) {
       await prisma.contentSuggestion.createMany({ data: suggestions });
     }
+
+    pagesProcessed++;
   }
   /* eslint-enable no-await-in-loop */
 
-  return { auditId, pagesProcessed: pages.length };
+  return { auditId, pagesProcessed };
 }

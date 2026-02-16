@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { crawlSite } from "@/lib/seo/crawler";
 import { detectNiche } from "@/lib/seo/ai-suggestions";
 import { logger } from "@/lib/logger";
+// AI credit is tracked at the action level (site.action.ts) before this job runs
 
 type AnalyzeNicheData = {
   nicheAnalysisId: string;
