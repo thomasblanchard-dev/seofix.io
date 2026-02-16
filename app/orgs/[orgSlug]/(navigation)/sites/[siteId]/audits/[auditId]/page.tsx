@@ -14,6 +14,7 @@ import type { ScoreBreakdown as ScoreBreakdownType } from "@/lib/seo/scorer";
 import { ScoreCircle } from "../../_components/score-circle";
 import { ScoreBreakdown } from "../../_components/score-breakdown";
 import { IssueList } from "../../_components/issue-list";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const generateMetadata = combineWithParentMetadata({
   title: "Audit Details",
@@ -73,43 +74,41 @@ async function RoutePage(
             <CardTitle className="text-sm font-medium">Pages</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="px-4 py-2 text-left font-medium">URL</th>
-                    <th className="px-4 py-2 text-left font-medium">Title</th>
-                    <th className="px-4 py-2 text-right font-medium">
-                      Word Count
-                    </th>
-                    <th className="px-4 py-2 text-right font-medium">Issues</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {audit.pages.map((page) => (
-                    <tr key={page.id} className="border-b last:border-b-0">
-                      <td className="px-4 py-2">
-                        <a
-                          href={page.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="truncate text-blue-600 hover:underline"
-                        >
-                          {page.url}
-                        </a>
-                      </td>
-                      <td className="truncate px-4 py-2">
-                        {page.title || "-"}
-                      </td>
-                      <td className="px-4 py-2 text-right">{page.wordCount}</td>
-                      <td className="px-4 py-2 text-right">
-                        {page._count.issues}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-4 py-2 text-left font-medium">URL</TableHead>
+                  <TableHead className="px-4 py-2 text-left font-medium">Title</TableHead>
+                  <TableHead className="px-4 py-2 text-right font-medium">
+                    Word Count
+                  </TableHead>
+                  <TableHead className="px-4 py-2 text-right font-medium">Issues</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {audit.pages.map((page) => (
+                  <TableRow key={page.id}>
+                    <TableCell className="px-4 py-2">
+                      <a
+                        href={page.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="truncate text-blue-600 hover:underline"
+                      >
+                        {page.url}
+                      </a>
+                    </TableCell>
+                    <TableCell className="truncate">
+                      {page.title || "-"}
+                    </TableCell>
+                    <TableCell className="text-right">{page.wordCount}</TableCell>
+                    <TableCell className="text-right">
+                      {page._count.issues}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </LayoutContent>
