@@ -1,0 +1,14 @@
+---
+date: 2026-02-17
+version: "1.4.1"
+title: "Credit Consumption Fix"
+image: null
+status: published
+---
+
+This patch fixes how credits are consumed when an operation requires more than the remaining plan allowance.
+
+### Bug Fixes
+
+- **Mixed credit consumption**: Crawl page audits now correctly split consumption between plan credits and extra credits. For example, if you have 50 plan pages remaining and 100 extra pages, a 100-page audit will consume all 50 plan pages first, then 50 from your extra balance
+- **AI credit fallthrough**: AI credit checks now seamlessly transition from plan credits to extra credits within the same operation
