@@ -2,12 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Layout,
-  LayoutContent,
-  LayoutHeader,
-  LayoutTitle,
-} from "@/features/page/layout";
+import { Layout, LayoutContent } from "@/features/page/layout";
 import { getOrgPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { combineWithParentMetadata } from "@/lib/metadata";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
@@ -56,13 +51,10 @@ async function RoutePage(
 
   return (
     <Layout size="lg">
-      <LayoutHeader>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <LayoutTitle>Keywords & Niche</LayoutTitle>
+      <LayoutContent>
+        <div className="flex items-center justify-end">
           <NicheButton siteId={params.siteId} />
         </div>
-      </LayoutHeader>
-      <LayoutContent>
         {!analysis ? (
           <Card>
             <CardContent className="py-8 text-center">

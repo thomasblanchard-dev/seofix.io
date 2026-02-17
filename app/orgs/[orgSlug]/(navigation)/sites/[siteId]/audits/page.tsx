@@ -2,12 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Layout,
-  LayoutContent,
-  LayoutHeader,
-  LayoutTitle,
-} from "@/features/page/layout";
+import { Layout, LayoutContent } from "@/features/page/layout";
 import { combineWithParentMetadata } from "@/lib/metadata";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { getAudits } from "@/query/site/get-audits";
@@ -59,9 +54,6 @@ async function RoutePage(
 
   return (
     <Layout size="lg">
-      <LayoutHeader>
-        <LayoutTitle>Audit History</LayoutTitle>
-      </LayoutHeader>
       <LayoutContent>
         {audits.length === 0 ? (
           <Card>

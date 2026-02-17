@@ -2,12 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Layout,
-  LayoutContent,
-  LayoutHeader,
-  LayoutTitle,
-} from "@/features/page/layout";
+import { Layout, LayoutContent } from "@/features/page/layout";
 import { getOrgPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { combineWithParentMetadata } from "@/lib/metadata";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
@@ -75,9 +70,6 @@ async function RoutePage(
 
   return (
     <Layout size="lg">
-      <LayoutHeader>
-        <LayoutTitle>Generate Content</LayoutTitle>
-      </LayoutHeader>
       <LayoutContent className="flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:gap-6">
         <div className="lg:col-span-1">
           <Card>

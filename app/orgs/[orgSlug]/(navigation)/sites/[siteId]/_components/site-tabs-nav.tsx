@@ -1,10 +1,18 @@
 "use client";
 
 import { Typography } from "@/components/nowts/typography";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDeleteSite } from "@/features/sites/use-delete-site";
+import { MoreVertical, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { DeleteSiteButton } from "./delete-site-button";
 
 type SiteTabsNavProps = {
   siteName: string;
@@ -16,6 +24,18 @@ export function SiteTabsNav({ siteName, hasAiCredits }: SiteTabsNavProps) {
   const pathname = usePathname();
   const orgSlug = params.orgSlug as string;
   const siteId = params.siteId as string;
+
+  const { confirmDelete } = useDeleteSite({
+    siteId,
+    siteName,
+    redirectUrl: `/orgs/${orgSlug}/sites`,
+  });
+
+  // Hide on audit detail pages (e.g. /audits/abc123)
+  const auditsPath = `/orgs/${orgSlug}/sites/${siteId}/audits/`;
+  if (pathname.startsWith(auditsPath)) {
+    return null;
+  }
 
   const baseUrl = `/orgs/${orgSlug}/sites/${siteId}`;
 
@@ -52,13 +72,24 @@ export function SiteTabsNav({ siteName, hasAiCredits }: SiteTabsNavProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
         <Typography variant="h2">{siteName}</Typography>
-        <DeleteSiteButton
-          siteId={siteId}
-          siteName={siteName}
-          orgSlug={orgSlug}
-        />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-8 shrink-0">
+              <MoreVertical className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => confirmDelete()}
+            >
+              <Trash2 className="size-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <Tabs value={activeTab}>
         <TabsList>
