@@ -2,6 +2,7 @@
 
 ## 2026-02-17
 
+FIX: Scale ScoreCircle font size and stroke width proportionally to size prop to fix broken display at small sizes
 FEATURE: Add Extra Usage one-time purchase credit packs for crawl pages and AI credits
 
 ## 2026-02-16
