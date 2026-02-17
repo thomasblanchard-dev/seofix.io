@@ -81,7 +81,7 @@ export async function processGenerateSuggestions(
         suggestedValue: titleResult.suggestedTitle,
         reasoning: titleResult.reasoning,
       });
-      if (titlePeriod.usingExtraCredits) {
+      if (titlePeriod.useExtraCredits) {
         await decrementExtraCredits(organizationId, "ai_credits", 1);
       } else {
         await incrementAiCredits(
@@ -124,7 +124,7 @@ export async function processGenerateSuggestions(
         suggestedValue: metaResult.suggestedMeta,
         reasoning: metaResult.reasoning,
       });
-      if (metaPeriod.usingExtraCredits) {
+      if (metaPeriod.useExtraCredits) {
         await decrementExtraCredits(organizationId, "ai_credits", 1);
       } else {
         await incrementAiCredits(

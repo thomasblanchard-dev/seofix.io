@@ -96,7 +96,7 @@ export const startAuditAction = orgAction
       throw new ActionError("Site not found.");
     }
 
-    const { remainingPages, periodStart, periodEnd, usingExtraCredits } =
+    const { remainingPages, remainingPlanPages, periodStart, periodEnd } =
       await assertCrawlPagesLimit(org);
 
     const audit = await prisma.audit.create({
@@ -106,10 +106,19 @@ export const startAuditAction = orgAction
       },
     });
 
-    if (usingExtraCredits) {
-      await decrementExtraCredits(org.id, "crawl_pages", remainingPages);
-    } else {
-      await incrementCrawlPages(org.id, periodStart, periodEnd, remainingPages);
+    // Consume plan credits first, then extra credits for the remainder
+    if (remainingPlanPages > 0) {
+      await incrementCrawlPages(
+        org.id,
+        periodStart,
+        periodEnd,
+        remainingPlanPages,
+      );
+    }
+
+    const extraToConsume = remainingPages - remainingPlanPages;
+    if (extraToConsume > 0) {
+      await decrementExtraCredits(org.id, "crawl_pages", extraToConsume);
     }
 
     await queues.auditCrawl.add("crawl", {
@@ -133,14 +142,14 @@ export const startNicheAnalysisAction = orgAction
       throw new ActionError("Site not found.");
     }
 
-    const { periodStart, periodEnd, usingExtraCredits } =
+    const { periodStart, periodEnd, useExtraCredits } =
       await assertAiCreditsLimit(org);
 
     const analysis = await prisma.nicheAnalysis.create({
       data: { siteId },
     });
 
-    if (usingExtraCredits) {
+    if (useExtraCredits) {
       await decrementExtraCredits(org.id, "ai_credits", 1);
     } else {
       await incrementAiCredits(org.id, periodStart, periodEnd, 1);
@@ -170,7 +179,7 @@ export const generateContentAction = orgAction
         throw new ActionError("Site not found.");
       }
 
-      const { periodStart, periodEnd, usingExtraCredits } =
+      const { periodStart, periodEnd, useExtraCredits } =
         await assertAiCreditsLimit(org);
 
       const content = await prisma.generatedContent.create({
@@ -181,7 +190,7 @@ export const generateContentAction = orgAction
         },
       });
 
-      if (usingExtraCredits) {
+      if (useExtraCredits) {
         await decrementExtraCredits(org.id, "ai_credits", 1);
       } else {
         await incrementAiCredits(org.id, periodStart, periodEnd, 1);

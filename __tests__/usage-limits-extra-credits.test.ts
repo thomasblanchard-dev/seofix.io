@@ -138,20 +138,39 @@ describe("usage-limits extra credits", () => {
   });
 
   describe("assertCrawlPagesLimit", () => {
-    it("should return plan remaining when plan limit not reached", async () => {
+    it("should return plan remaining when plan limit not reached and no extras", async () => {
       mockPrisma.organizationUsage.upsert.mockResolvedValue({
         crawlPages: 300,
+        aiCredits: 0,
+      });
+      mockPrisma.organizationExtraCredits.findUnique.mockResolvedValue(null);
+
+      const org = makeOrg();
+      const result = await assertCrawlPagesLimit(org);
+
+      expect(result.remainingPages).toBe(200);
+      expect(result.remainingPlanPages).toBe(200);
+    });
+
+    it("should combine plan + extra credits into remainingPages", async () => {
+      mockPrisma.organizationUsage.upsert.mockResolvedValue({
+        crawlPages: 450,
+        aiCredits: 0,
+      });
+      mockPrisma.organizationExtraCredits.findUnique.mockResolvedValue({
+        crawlPages: 100,
         aiCredits: 0,
       });
 
       const org = makeOrg();
       const result = await assertCrawlPagesLimit(org);
 
-      expect(result.remainingPages).toBe(200);
-      expect(result.usingExtraCredits).toBe(false);
+      // 50 plan remaining + 100 extra = 150 total
+      expect(result.remainingPages).toBe(150);
+      expect(result.remainingPlanPages).toBe(50);
     });
 
-    it("should fall through to extra credits when plan limit reached", async () => {
+    it("should return only extra credits when plan fully exhausted", async () => {
       mockPrisma.organizationUsage.upsert.mockResolvedValue({
         crawlPages: 500,
         aiCredits: 0,
@@ -165,7 +184,7 @@ describe("usage-limits extra credits", () => {
       const result = await assertCrawlPagesLimit(org);
 
       expect(result.remainingPages).toBe(200);
-      expect(result.usingExtraCredits).toBe(true);
+      expect(result.remainingPlanPages).toBe(0);
     });
 
     it("should throw when plan limit reached and no extra credits", async () => {
@@ -183,19 +202,20 @@ describe("usage-limits extra credits", () => {
   });
 
   describe("assertAiCreditsLimit", () => {
-    it("should return normally when plan limit not reached", async () => {
+    it("should return useExtraCredits=false when plan limit not reached", async () => {
       mockPrisma.organizationUsage.upsert.mockResolvedValue({
         crawlPages: 0,
         aiCredits: 50,
       });
+      mockPrisma.organizationExtraCredits.findUnique.mockResolvedValue(null);
 
       const org = makeOrg();
       const result = await assertAiCreditsLimit(org);
 
-      expect(result.usingExtraCredits).toBe(false);
+      expect(result.useExtraCredits).toBe(false);
     });
 
-    it("should fall through to extra credits when plan limit reached", async () => {
+    it("should return useExtraCredits=true when plan limit reached and extras available", async () => {
       mockPrisma.organizationUsage.upsert.mockResolvedValue({
         crawlPages: 0,
         aiCredits: 100,
@@ -208,7 +228,7 @@ describe("usage-limits extra credits", () => {
       const org = makeOrg();
       const result = await assertAiCreditsLimit(org);
 
-      expect(result.usingExtraCredits).toBe(true);
+      expect(result.useExtraCredits).toBe(true);
     });
 
     it("should throw when plan limit reached and no extra credits", async () => {
@@ -240,10 +260,10 @@ describe("usage-limits extra credits", () => {
 
       const result = await checkAiCreditsAvailable("org-1");
       expect(result).not.toBeNull();
-      expect(result?.usingExtraCredits).toBe(false);
+      expect(result?.useExtraCredits).toBe(false);
     });
 
-    it("should return with extra credits when plan exhausted but extras available", async () => {
+    it("should return with useExtraCredits=true when plan exhausted but extras available", async () => {
       mockPrisma.subscription.findFirst.mockResolvedValue({
         plan: "pro",
         periodStart: new Date("2026-02-01"),
@@ -261,7 +281,7 @@ describe("usage-limits extra credits", () => {
 
       const result = await checkAiCreditsAvailable("org-1");
       expect(result).not.toBeNull();
-      expect(result?.usingExtraCredits).toBe(true);
+      expect(result?.useExtraCredits).toBe(true);
     });
 
     it("should return null when both plan and extras exhausted", async () => {

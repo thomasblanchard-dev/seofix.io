@@ -12,7 +12,7 @@ type BillingPeriod = {
 };
 
 type BillingPeriodWithExtras = BillingPeriod & {
-  usingExtraCredits: boolean;
+  useExtraCredits: boolean;
 };
 
 export function getBillingPeriod(org: CurrentOrgPayload): BillingPeriod {
@@ -95,31 +95,21 @@ export async function assertCrawlPagesLimit(org: CurrentOrgPayload) {
   const { periodStart, periodEnd } = getBillingPeriod(org);
   const usage = await getOrCreateUsage(org.id, periodStart, periodEnd);
 
-  if (usage.crawlPages >= limits.crawlPages) {
-    // Plan limit reached — check extra credits
-    const extra = await getExtraCredits(org.id);
+  const remainingPlan = Math.max(0, limits.crawlPages - usage.crawlPages);
+  const extra = await getExtraCredits(org.id);
+  const totalRemaining = remainingPlan + extra.crawlPages;
 
-    if (extra.crawlPages > 0) {
-      return {
-        remainingPages: extra.crawlPages,
-        periodStart,
-        periodEnd,
-        usingExtraCredits: true as const,
-      };
-    }
-
+  if (totalRemaining <= 0) {
     throw new ActionError(
       `You have reached your monthly limit of ${limits.crawlPages} crawled pages. Please upgrade or buy extra credits.`,
     );
   }
 
-  const remainingPages = limits.crawlPages - usage.crawlPages;
-
   return {
-    remainingPages,
+    remainingPages: totalRemaining,
+    remainingPlanPages: remainingPlan,
     periodStart,
     periodEnd,
-    usingExtraCredits: false as const,
   };
 }
 
@@ -131,24 +121,20 @@ export async function assertAiCreditsLimit(org: CurrentOrgPayload) {
   const { periodStart, periodEnd } = getBillingPeriod(org);
   const usage = await getOrCreateUsage(org.id, periodStart, periodEnd);
 
-  if (usage.aiCredits >= limits.aiCredits) {
+  const planHasCredits = usage.aiCredits < limits.aiCredits;
+
+  if (!planHasCredits) {
     // Plan limit reached — check extra credits
     const extra = await getExtraCredits(org.id);
 
-    if (extra.aiCredits > 0) {
-      return {
-        periodStart,
-        periodEnd,
-        usingExtraCredits: true as const,
-      };
+    if (extra.aiCredits <= 0) {
+      throw new ActionError(
+        `You have reached your monthly limit of ${limits.aiCredits} AI credits. Please upgrade or buy extra credits.`,
+      );
     }
-
-    throw new ActionError(
-      `You have reached your monthly limit of ${limits.aiCredits} AI credits. Please upgrade or buy extra credits.`,
-    );
   }
 
-  return { periodStart, periodEnd, usingExtraCredits: false as const };
+  return { periodStart, periodEnd, useExtraCredits: !planHasCredits };
 }
 
 export async function incrementCrawlPages(
@@ -245,11 +231,11 @@ export async function checkAiCreditsAvailable(
     const extra = await getExtraCredits(organizationId);
 
     if (extra.aiCredits > 0) {
-      return { periodStart, periodEnd, usingExtraCredits: true as const };
+      return { periodStart, periodEnd, useExtraCredits: true as const };
     }
 
     return null;
   }
 
-  return { periodStart, periodEnd, usingExtraCredits: false as const };
+  return { periodStart, periodEnd, useExtraCredits: false as const };
 }
