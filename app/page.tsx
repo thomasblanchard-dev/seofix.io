@@ -60,6 +60,11 @@ export default function HomePage() {
             answer:
               "Results vary by site, but users typically see improvements in search rankings within 4-8 weeks after implementing recommended fixes. Many report 30-50% increases in organic traffic within 3 months.",
           },
+          {
+            question: "What if I run out of credits?",
+            answer:
+              "No worries! If you reach your monthly plan limit for crawl pages or AI credits, you can purchase one-time extra credit packs directly from your billing settings. Extra credits never expire and are used only after your plan allowance is consumed.",
+          },
         ]}
       />
 

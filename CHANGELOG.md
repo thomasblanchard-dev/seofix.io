@@ -2,6 +2,7 @@
 
 ## 2026-02-17
 
+FEATURE: Add extra credits FAQ entry to landing page
 FIX: Hide site title and tabs on audit detail page
 REFACTOR: Replace delete button with 3-dot dropdown menu on site detail page
 FIX: Remove AI Credits from Free tier, rename limits to "/ month", hide zero-value limits from plan cards, and gate AI tabs/pages behind AI credits
