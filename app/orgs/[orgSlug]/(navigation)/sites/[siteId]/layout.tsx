@@ -1,5 +1,6 @@
 import { BreadcrumbLabel } from "@/features/breadcrumb/breadcrumb-labels";
 import { Layout, LayoutContent } from "@/features/page/layout";
+import { getOrgPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { getSite } from "@/query/site/get-site";
 import { notFound } from "next/navigation";
@@ -20,7 +21,10 @@ export default async function SiteLayout(
     <Layout size="lg">
       <BreadcrumbLabel segment={params.siteId} label={site.name} />
       <LayoutContent className="flex flex-col gap-4">
-        <SiteTabsNav siteName={site.name} />
+        <SiteTabsNav
+          siteName={site.name}
+          hasAiCredits={getOrgPlanLimits(org.subscription).aiCredits > 0}
+        />
         {props.children}
       </LayoutContent>
     </Layout>

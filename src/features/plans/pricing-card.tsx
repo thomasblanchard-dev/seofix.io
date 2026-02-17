@@ -126,28 +126,30 @@ export function PricingCard({
 
           <ul className="space-y-5">
             {/* Generate features from limits object */}
-            {Object.entries(plan.limits).map(([key, value]) => {
-              const limitConfig =
-                LIMITS_CONFIG[key as keyof typeof LIMITS_CONFIG];
+            {Object.entries(plan.limits)
+              .filter(([, value]) => value > 0)
+              .map(([key, value]) => {
+                const limitConfig =
+                  LIMITS_CONFIG[key as keyof typeof LIMITS_CONFIG];
 
-              const Icon = limitConfig.icon;
+                const Icon = limitConfig.icon;
 
-              return (
-                <li key={key} className="flex items-start">
-                  <div className="text-primary mt-0.5 mr-3 size-5 shrink-0">
-                    <Icon className="size-5" />
-                  </div>
-                  <div>
-                    <p className="font-medium">
-                      {limitConfig.getLabel(value as number)}
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                      {limitConfig.description}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
+                return (
+                  <li key={key} className="flex items-start">
+                    <div className="text-primary mt-0.5 mr-3 size-5 shrink-0">
+                      <Icon className="size-5" />
+                    </div>
+                    <div>
+                      <p className="font-medium">
+                        {limitConfig.getLabel(value as number)}
+                      </p>
+                      <p className="text-muted-foreground text-sm">
+                        {limitConfig.description}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
 
             {/* Additional features based on plan */}
             {ADDITIONAL_FEATURES[

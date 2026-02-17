@@ -56,42 +56,44 @@ export async function PlanUsageCard({ org }: PlanUsageCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        {Object.entries(planLimits).map(([key, value]) => {
-          const limitKey = key as keyof PlanLimit;
-          const config = LIMITS_CONFIG[limitKey];
-          const Icon = config.icon;
+        {Object.entries(planLimits)
+          .filter(([, value]) => value > 0)
+          .map(([key, value]) => {
+            const limitKey = key as keyof PlanLimit;
+            const config = LIMITS_CONFIG[limitKey];
+            const Icon = config.icon;
 
-          const extraKey = EXTRA_CREDIT_KEYS[limitKey];
-          const extraAmount = extraKey ? extraCredits[extraKey] : 0;
+            const extraKey = EXTRA_CREDIT_KEYS[limitKey];
+            const extraAmount = extraKey ? extraCredits[extraKey] : 0;
 
-          return (
-            <Item key={key} className="p-0">
-              <ItemContent>
-                <div className="flex items-center gap-2">
-                  <Icon className="text-muted-foreground size-4" />
-                  <ItemTitle>{config.getLabel(value)}</ItemTitle>
-                  {extraAmount > 0 && (
-                    <Badge variant="secondary" className="text-xs">
-                      +{extraAmount.toLocaleString()} extra
-                    </Badge>
-                  )}
-                </div>
-                <ItemDescription className="text-xs">
-                  {config.description}
-                </ItemDescription>
-              </ItemContent>
-              {hasUpgrades && (
-                <ItemActions>
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/orgs/${org.slug}/settings/billing/plan`}>
-                      Upgrade
-                    </Link>
-                  </Button>
-                </ItemActions>
-              )}
-            </Item>
-          );
-        })}
+            return (
+              <Item key={key} className="p-0">
+                <ItemContent>
+                  <div className="flex items-center gap-2">
+                    <Icon className="text-muted-foreground size-4" />
+                    <ItemTitle>{config.getLabel(value)}</ItemTitle>
+                    {extraAmount > 0 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{extraAmount.toLocaleString()} extra
+                      </Badge>
+                    )}
+                  </div>
+                  <ItemDescription className="text-xs">
+                    {config.description}
+                  </ItemDescription>
+                </ItemContent>
+                {hasUpgrades && (
+                  <ItemActions>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/orgs/${org.slug}/settings/billing/plan`}>
+                        Upgrade
+                      </Link>
+                    </Button>
+                  </ItemActions>
+                )}
+              </Item>
+            );
+          })}
 
         {hasUpgrades && (
           <>

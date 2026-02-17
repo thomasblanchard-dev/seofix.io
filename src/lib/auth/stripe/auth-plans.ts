@@ -13,7 +13,7 @@ const DEFAULT_LIMIT = {
   projects: 1,
   members: 3,
   crawlPages: 50,
-  aiCredits: 10,
+  aiCredits: 0,
 };
 
 export type PlanLimit = typeof DEFAULT_LIMIT;
@@ -138,8 +138,7 @@ export const LIMITS_CONFIG: Record<
 > = {
   projects: {
     icon: GlobeIcon,
-    getLabel: (value: number) =>
-      `${value} ${value === 1 ? "Site" : "Sites"}`,
+    getLabel: (value: number) => `${value} ${value === 1 ? "Site" : "Sites"}`,
     description: "Create and manage sites",
   },
   members: {
@@ -151,14 +150,14 @@ export const LIMITS_CONFIG: Record<
   crawlPages: {
     icon: Search,
     getLabel: (value: number) =>
-      `${value} ${value === 1 ? "Page" : "Pages"} per Crawl`,
-    description: "Maximum pages analyzed per SEO audit",
+      `${value} ${value === 1 ? "Page" : "Pages"} crawled / month`,
+    description: "Maximum pages crawled per month",
   },
   aiCredits: {
     icon: Sparkles,
     getLabel: (value: number) =>
-      `${value} AI ${value === 1 ? "Credit" : "Credits"}`,
-    description: "AI-powered content suggestions and generation",
+      `${value} AI ${value === 1 ? "Credit" : "Credits"} / month`,
+    description: "AI-powered content suggestions and generation per month",
   },
 };
 
@@ -204,10 +203,19 @@ export const getPlanLimits = (
   };
 };
 
+export const getOrgPlanLimits = (
+  subscription: { plan?: string; overrideLimits?: unknown } | null | undefined,
+): PlanLimit => {
+  return getPlanLimits(
+    subscription?.plan,
+    subscription?.overrideLimits as OverrideLimits | undefined,
+  );
+};
+
 export const getPlanFeatures = (plan: AppAuthPlan): string[] => {
   const features: string[] = [
     ...Object.entries(plan.limits)
-      .filter(([key]) => key in LIMITS_CONFIG)
+      .filter(([key, value]) => key in LIMITS_CONFIG && value > 0)
       .map(([key, value]) => {
         const limitConfig = LIMITS_CONFIG[key as keyof typeof LIMITS_CONFIG];
         return limitConfig.getLabel(value as number);

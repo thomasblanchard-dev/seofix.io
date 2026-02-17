@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,6 +8,7 @@ import {
   LayoutHeader,
   LayoutTitle,
 } from "@/features/page/layout";
+import { getOrgPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import { combineWithParentMetadata } from "@/lib/metadata";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { getSite } from "@/query/site/get-site";
@@ -38,6 +39,10 @@ async function RoutePage(
 
   if (!site) {
     notFound();
+  }
+
+  if (getOrgPlanLimits(org.subscription).aiCredits <= 0) {
+    redirect(`/orgs/${params.orgSlug}/sites/${params.siteId}`);
   }
 
   const content = await prisma.generatedContent.findMany({

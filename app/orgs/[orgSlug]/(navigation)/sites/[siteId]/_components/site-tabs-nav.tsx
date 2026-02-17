@@ -8,9 +8,10 @@ import { DeleteSiteButton } from "./delete-site-button";
 
 type SiteTabsNavProps = {
   siteName: string;
+  hasAiCredits: boolean;
 };
 
-export function SiteTabsNav({ siteName }: SiteTabsNavProps) {
+export function SiteTabsNav({ siteName, hasAiCredits }: SiteTabsNavProps) {
   const params = useParams();
   const pathname = usePathname();
   const orgSlug = params.orgSlug as string;
@@ -21,9 +22,21 @@ export function SiteTabsNav({ siteName }: SiteTabsNavProps) {
   const tabs = [
     { value: "overview", label: "Overview", href: baseUrl },
     { value: "audits", label: "Audits", href: `${baseUrl}/audits` },
-    { value: "content", label: "Content", href: `${baseUrl}/content` },
-    { value: "keywords", label: "Keywords", href: `${baseUrl}/keywords` },
-    { value: "generate", label: "Generate", href: `${baseUrl}/generate` },
+    ...(hasAiCredits
+      ? [
+          { value: "content", label: "Content", href: `${baseUrl}/content` },
+          {
+            value: "keywords",
+            label: "Keywords",
+            href: `${baseUrl}/keywords`,
+          },
+          {
+            value: "generate",
+            label: "Generate",
+            href: `${baseUrl}/generate`,
+          },
+        ]
+      : []),
   ];
 
   const getCurrentTab = () => {
