@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { UsageChart } from "./_components/usage-chart";
 import {
   getBillingPeriod,
+  getExtraCredits,
   getOrCreateUsage,
 } from "@/features/sites/usage-limits";
 
@@ -30,8 +31,11 @@ async function BillingUsagePage() {
 
   const planLimits = getPlanLimits(org.subscription?.plan ?? "free");
 
-  // Get usage totals from OrganizationUsage table
-  const usage = await getOrCreateUsage(org.id, startDate, endDate);
+  // Get usage totals and extra credits balance
+  const [usage, extraCredits] = await Promise.all([
+    getOrCreateUsage(org.id, startDate, endDate),
+    getExtraCredits(org.id),
+  ]);
 
   // Get all org site IDs for scoping daily breakdown queries
   const orgSites = await prisma.site.findMany({
@@ -126,6 +130,7 @@ async function BillingUsagePage() {
           data: crawlData,
           totalUsage: usage.crawlPages,
           limit: planLimits.crawlPages,
+          extraBalance: extraCredits.crawlPages,
         },
         {
           key: "aiCredits",
@@ -133,6 +138,7 @@ async function BillingUsagePage() {
           data: aiCreditData,
           totalUsage: usage.aiCredits,
           limit: planLimits.aiCredits,
+          extraBalance: extraCredits.aiCredits,
         },
       ]}
       billingPeriodStart={startDate}

@@ -1,4 +1,5 @@
 import { Typography } from "@/components/nowts/typography";
+import { isExtraUsageEnabled } from "@/lib/auth/stripe/extra-usage-plans";
 import { getRequiredCurrentOrgCache } from "@/lib/react/cache";
 import { BillingActions } from "../_components/billing-actions";
 import { BillingTabsNav } from "../_components/billing-tabs-nav";
@@ -25,7 +26,10 @@ export default async function BillingTabsLayout({
         )}
       </div>
 
-      <BillingTabsNav hasSubscription={!!org.subscription?.stripeCustomerId} />
+      <BillingTabsNav
+        hasSubscription={!!org.subscription?.stripeCustomerId}
+        hasExtraUsage={isExtraUsageEnabled()}
+      />
 
       {children}
     </div>

@@ -8,6 +8,7 @@ import { logger } from "@/lib/logger";
 import {
   checkAiCreditsAvailable,
   incrementAiCredits,
+  decrementExtraCredits,
 } from "@/features/sites/usage-limits";
 
 type GenerateSuggestionsData = {
@@ -80,12 +81,16 @@ export async function processGenerateSuggestions(
         suggestedValue: titleResult.suggestedTitle,
         reasoning: titleResult.reasoning,
       });
-      await incrementAiCredits(
-        organizationId,
-        titlePeriod.periodStart,
-        titlePeriod.periodEnd,
-        1,
-      );
+      if (titlePeriod.usingExtraCredits) {
+        await decrementExtraCredits(organizationId, "ai_credits", 1);
+      } else {
+        await incrementAiCredits(
+          organizationId,
+          titlePeriod.periodStart,
+          titlePeriod.periodEnd,
+          1,
+        );
+      }
     } catch (error) {
       logger.debug(
         `Failed to generate title suggestion for ${page.url}:`,
@@ -119,12 +124,16 @@ export async function processGenerateSuggestions(
         suggestedValue: metaResult.suggestedMeta,
         reasoning: metaResult.reasoning,
       });
-      await incrementAiCredits(
-        organizationId,
-        metaPeriod.periodStart,
-        metaPeriod.periodEnd,
-        1,
-      );
+      if (metaPeriod.usingExtraCredits) {
+        await decrementExtraCredits(organizationId, "ai_credits", 1);
+      } else {
+        await incrementAiCredits(
+          organizationId,
+          metaPeriod.periodStart,
+          metaPeriod.periodEnd,
+          1,
+        );
+      }
     } catch (error) {
       logger.debug(
         `Failed to generate meta suggestion for ${page.url}:`,

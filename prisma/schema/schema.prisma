@@ -169,6 +169,41 @@ model GeneratedContent {
   @@map("generated_content")
 }
 
+enum ExtraCreditType {
+  crawl_pages
+  ai_credits
+
+  @@map("extra_credit_type")
+}
+
+model OrganizationExtraCredits {
+  id             String       @id @default(uuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  crawlPages     Int          @default(0)
+  aiCredits      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@map("organization_extra_credits")
+}
+
+model ExtraCreditPurchase {
+  id                    String          @id @default(uuid())
+  organizationId        String
+  organization          Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type                  ExtraCreditType
+  amount                Int
+  stripeSessionId       String          @unique
+  stripePaymentIntentId String?
+  status                String          @default("completed")
+  createdAt             DateTime        @default(now())
+
+  @@index([organizationId])
+  @@map("extra_credit_purchase")
+}
+
 model OrganizationUsage {
   id             String       @id @default(uuid())
   organizationId String

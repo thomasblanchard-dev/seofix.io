@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-02-17
+
+FEATURE: Add Extra Usage one-time purchase credit packs for crawl pages and AI credits
+
 ## 2026-02-16
 
 FIX: Trigger AI suggestions job automatically after audit crawl completes

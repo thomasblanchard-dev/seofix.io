@@ -1,5 +1,4 @@
-"use cache";
-
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,6 +14,7 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@/components/ui/item";
+import { getExtraCredits } from "@/features/sites/usage-limits";
 import {
   AUTH_PLANS,
   LIMITS_CONFIG,
@@ -27,10 +27,18 @@ type PlanUsageCardProps = {
   org: CurrentOrgPayload;
 };
 
+const EXTRA_CREDIT_KEYS: Partial<
+  Record<keyof PlanLimit, "crawlPages" | "aiCredits">
+> = {
+  crawlPages: "crawlPages",
+  aiCredits: "aiCredits",
+};
+
 export async function PlanUsageCard({ org }: PlanUsageCardProps) {
   const currentPlan = org.subscription;
   const planName = currentPlan?.plan ?? "free";
   const planLimits = currentPlan?.limits ?? AUTH_PLANS[0].limits;
+  const extraCredits = await getExtraCredits(org.id);
 
   const currentPlanIndex = AUTH_PLANS.findIndex((p) => p.name === planName);
   const hasUpgrades = currentPlanIndex < AUTH_PLANS.length - 1;
@@ -53,12 +61,20 @@ export async function PlanUsageCard({ org }: PlanUsageCardProps) {
           const config = LIMITS_CONFIG[limitKey];
           const Icon = config.icon;
 
+          const extraKey = EXTRA_CREDIT_KEYS[limitKey];
+          const extraAmount = extraKey ? extraCredits[extraKey] : 0;
+
           return (
             <Item key={key} className="p-0">
               <ItemContent>
                 <div className="flex items-center gap-2">
                   <Icon className="text-muted-foreground size-4" />
                   <ItemTitle>{config.getLabel(value)}</ItemTitle>
+                  {extraAmount > 0 && (
+                    <Badge variant="secondary" className="text-xs">
+                      +{extraAmount.toLocaleString()} extra
+                    </Badge>
+                  )}
                 </div>
                 <ItemDescription className="text-xs">
                   {config.description}
