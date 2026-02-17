@@ -1,0 +1,19 @@
+---
+date: 2026-02-17
+version: "1.4.2"
+title: "Free Tier & Plan Display Updates"
+image: null
+status: published
+---
+
+This patch refines plan limits display and restricts AI features to paid plans.
+
+### Improvements
+
+- **Monthly limit labels**: Crawl pages and AI credits now display as "/ month" to clarify billing period
+- **Cleaner plan cards**: Limits with a value of zero are hidden from pricing cards and plan usage summaries
+
+### Bug Fixes
+
+- **Free tier AI credits removed**: Free plan no longer shows 10 AI credits, as AI features are exclusive to paid plans
+- **AI feature gating**: Content, Keywords, and Generate tabs are hidden for free tier users, with server-side redirects to prevent direct URL access
