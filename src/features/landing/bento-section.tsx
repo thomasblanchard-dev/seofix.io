@@ -17,7 +17,7 @@ import { SectionLayout } from "./section-layout";
 
 export function BentoGridSection() {
   return (
-    <SectionLayout>
+    <SectionLayout id="features">
       <BentoGrid className="mx-auto max-w-4xl md:auto-rows-[20rem]">
         {items.map((item, i) => (
           <BentoGridItem

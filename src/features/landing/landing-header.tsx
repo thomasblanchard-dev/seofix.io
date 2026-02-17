@@ -91,8 +91,10 @@ export function LandingHeader() {
           }}
           className="text-muted-foreground flex items-center gap-4 text-sm font-medium"
         >
+          <Link href="#how-it-works">How it works</Link>
           <Link href="#features">Features</Link>
           <Link href="#pricing">Pricing</Link>
+          <Link href="#faq">FAQ</Link>
           <AuthButtonClient />
         </motion.nav>
       </div>

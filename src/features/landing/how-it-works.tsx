@@ -28,7 +28,7 @@ export const HowItWorksSection = () => {
   ];
 
   return (
-    <SectionLayout variant="card" size="base">
+    <SectionLayout variant="card" size="base" id="how-it-works">
       <div className="flex flex-col items-center gap-12">
         <div className="flex flex-col items-center gap-4">
           <Typography variant="h2" className="text-center">
