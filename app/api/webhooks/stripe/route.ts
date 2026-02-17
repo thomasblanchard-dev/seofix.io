@@ -1,4 +1,5 @@
 import { AUTH_PLANS } from "@/lib/auth/stripe/auth-plans";
+import type { ExtraCreditType } from "@/generated/prisma";
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -66,11 +67,76 @@ export const POST = async (req: NextRequest) => {
   });
 };
 
+const handleExtraUsagePurchase = async (session: Stripe.Checkout.Session) => {
+  const { organizationId, extraUsageType, extraUsageAmount } =
+    session.metadata ?? {};
+
+  if (!organizationId || !extraUsageType || !extraUsageAmount) {
+    logger.error("Missing metadata in extra usage purchase session");
+    return;
+  }
+
+  const amount = parseInt(extraUsageAmount, 10);
+  const type = extraUsageType as ExtraCreditType;
+  const stripeSessionId = session.id;
+
+  // Idempotency: check if purchase already recorded
+  const existing = await prisma.extraCreditPurchase.findUnique({
+    where: { stripeSessionId },
+  });
+
+  if (existing) {
+    logger.info(`Extra usage purchase already recorded: ${stripeSessionId}`);
+    return;
+  }
+
+  const incrementField =
+    type === "crawl_pages" ? { crawlPages: amount } : { aiCredits: amount };
+
+  await prisma.$transaction([
+    prisma.organizationExtraCredits.upsert({
+      where: { organizationId },
+      create: {
+        organizationId,
+        ...incrementField,
+      },
+      update: {
+        ...(type === "crawl_pages"
+          ? { crawlPages: { increment: amount } }
+          : { aiCredits: { increment: amount } }),
+      },
+    }),
+    prisma.extraCreditPurchase.create({
+      data: {
+        organizationId,
+        type,
+        amount,
+        stripeSessionId,
+        stripePaymentIntentId:
+          typeof session.payment_intent === "string"
+            ? session.payment_intent
+            : (session.payment_intent?.id ?? null),
+        status: "completed",
+      },
+    }),
+  ]);
+
+  logger.info(
+    `Extra usage purchased: ${amount} ${type} for org ${organizationId}`,
+  );
+};
+
 const checkoutSessionCompleted = async (
   sessionData: Stripe.Checkout.Session,
   req: NextRequest,
 ) => {
   const session = sessionData;
+
+  // Handle extra usage one-time purchases
+  if (session.mode === "payment" && session.metadata?.extraUsagePlanId) {
+    await handleExtraUsagePurchase(session);
+    return;
+  }
 
   if (!session.customer || !session.subscription) {
     logger.warn("Missing customer or subscription in checkout session");

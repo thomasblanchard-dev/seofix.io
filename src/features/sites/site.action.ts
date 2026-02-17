@@ -15,6 +15,7 @@ import {
   assertAiCreditsLimit,
   incrementCrawlPages,
   incrementAiCredits,
+  decrementExtraCredits,
 } from "./usage-limits";
 import { z } from "zod";
 
@@ -95,7 +96,7 @@ export const startAuditAction = orgAction
       throw new ActionError("Site not found.");
     }
 
-    const { remainingPages, periodStart, periodEnd } =
+    const { remainingPages, periodStart, periodEnd, usingExtraCredits } =
       await assertCrawlPagesLimit(org);
 
     const audit = await prisma.audit.create({
@@ -105,7 +106,11 @@ export const startAuditAction = orgAction
       },
     });
 
-    await incrementCrawlPages(org.id, periodStart, periodEnd, remainingPages);
+    if (usingExtraCredits) {
+      await decrementExtraCredits(org.id, "crawl_pages", remainingPages);
+    } else {
+      await incrementCrawlPages(org.id, periodStart, periodEnd, remainingPages);
+    }
 
     await queues.auditCrawl.add("crawl", {
       auditId: audit.id,
@@ -128,13 +133,18 @@ export const startNicheAnalysisAction = orgAction
       throw new ActionError("Site not found.");
     }
 
-    const { periodStart, periodEnd } = await assertAiCreditsLimit(org);
+    const { periodStart, periodEnd, usingExtraCredits } =
+      await assertAiCreditsLimit(org);
 
     const analysis = await prisma.nicheAnalysis.create({
       data: { siteId },
     });
 
-    await incrementAiCredits(org.id, periodStart, periodEnd, 1);
+    if (usingExtraCredits) {
+      await decrementExtraCredits(org.id, "ai_credits", 1);
+    } else {
+      await incrementAiCredits(org.id, periodStart, periodEnd, 1);
+    }
 
     await queues.nicheAnalysis.add("analyze", {
       nicheAnalysisId: analysis.id,
@@ -160,7 +170,8 @@ export const generateContentAction = orgAction
         throw new ActionError("Site not found.");
       }
 
-      const { periodStart, periodEnd } = await assertAiCreditsLimit(org);
+      const { periodStart, periodEnd, usingExtraCredits } =
+        await assertAiCreditsLimit(org);
 
       const content = await prisma.generatedContent.create({
         data: {
@@ -170,7 +181,11 @@ export const generateContentAction = orgAction
         },
       });
 
-      await incrementAiCredits(org.id, periodStart, periodEnd, 1);
+      if (usingExtraCredits) {
+        await decrementExtraCredits(org.id, "ai_credits", 1);
+      } else {
+        await incrementAiCredits(org.id, periodStart, periodEnd, 1);
+      }
 
       await queues.contentGeneration.add("generate", {
         contentId: content.id,

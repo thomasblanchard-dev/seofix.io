@@ -2,12 +2,17 @@ import { prisma } from "@/lib/prisma";
 import { dayjs } from "@/lib/dayjs";
 import { getPlanLimits } from "@/lib/auth/stripe/auth-plans";
 import type { OverrideLimits } from "@/lib/auth/stripe/auth-plans";
+import type { ExtraCreditType } from "@/generated/prisma";
 import { ActionError } from "@/lib/errors/action-error";
 import type { CurrentOrgPayload } from "@/lib/organizations/get-org";
 
 type BillingPeriod = {
   periodStart: Date;
   periodEnd: Date;
+};
+
+type BillingPeriodWithExtras = BillingPeriod & {
+  usingExtraCredits: boolean;
 };
 
 export function getBillingPeriod(org: CurrentOrgPayload): BillingPeriod {
@@ -48,6 +53,40 @@ export async function getOrCreateUsage(
   });
 }
 
+export async function getExtraCredits(organizationId: string) {
+  const credits = await prisma.organizationExtraCredits.findUnique({
+    where: { organizationId },
+  });
+
+  return {
+    crawlPages: credits?.crawlPages ?? 0,
+    aiCredits: credits?.aiCredits ?? 0,
+  };
+}
+
+export async function decrementExtraCredits(
+  organizationId: string,
+  type: ExtraCreditType,
+  amount: number,
+) {
+  const credits = await prisma.organizationExtraCredits.findUnique({
+    where: { organizationId },
+  });
+
+  if (!credits) return;
+
+  const field = type === "crawl_pages" ? "crawlPages" : "aiCredits";
+  const current = credits[field];
+  const decrement = Math.min(amount, current);
+
+  if (decrement <= 0) return;
+
+  await prisma.organizationExtraCredits.update({
+    where: { organizationId },
+    data: { [field]: { decrement } },
+  });
+}
+
 export async function assertCrawlPagesLimit(org: CurrentOrgPayload) {
   const limits = getPlanLimits(
     org.subscription?.plan,
@@ -57,14 +96,31 @@ export async function assertCrawlPagesLimit(org: CurrentOrgPayload) {
   const usage = await getOrCreateUsage(org.id, periodStart, periodEnd);
 
   if (usage.crawlPages >= limits.crawlPages) {
+    // Plan limit reached — check extra credits
+    const extra = await getExtraCredits(org.id);
+
+    if (extra.crawlPages > 0) {
+      return {
+        remainingPages: extra.crawlPages,
+        periodStart,
+        periodEnd,
+        usingExtraCredits: true as const,
+      };
+    }
+
     throw new ActionError(
-      `You have reached your monthly limit of ${limits.crawlPages} crawled pages. Please upgrade to crawl more.`,
+      `You have reached your monthly limit of ${limits.crawlPages} crawled pages. Please upgrade or buy extra credits.`,
     );
   }
 
   const remainingPages = limits.crawlPages - usage.crawlPages;
 
-  return { remainingPages, periodStart, periodEnd };
+  return {
+    remainingPages,
+    periodStart,
+    periodEnd,
+    usingExtraCredits: false as const,
+  };
 }
 
 export async function assertAiCreditsLimit(org: CurrentOrgPayload) {
@@ -76,12 +132,23 @@ export async function assertAiCreditsLimit(org: CurrentOrgPayload) {
   const usage = await getOrCreateUsage(org.id, periodStart, periodEnd);
 
   if (usage.aiCredits >= limits.aiCredits) {
+    // Plan limit reached — check extra credits
+    const extra = await getExtraCredits(org.id);
+
+    if (extra.aiCredits > 0) {
+      return {
+        periodStart,
+        periodEnd,
+        usingExtraCredits: true as const,
+      };
+    }
+
     throw new ActionError(
-      `You have reached your monthly limit of ${limits.aiCredits} AI credits. Please upgrade for more.`,
+      `You have reached your monthly limit of ${limits.aiCredits} AI credits. Please upgrade or buy extra credits.`,
     );
   }
 
-  return { periodStart, periodEnd };
+  return { periodStart, periodEnd, usingExtraCredits: false as const };
 }
 
 export async function incrementCrawlPages(
@@ -142,7 +209,7 @@ export async function incrementAiCredits(
  */
 export async function checkAiCreditsAvailable(
   organizationId: string,
-): Promise<BillingPeriod | null> {
+): Promise<BillingPeriodWithExtras | null> {
   const subscription = await prisma.subscription.findFirst({
     where: {
       referenceId: organizationId,
@@ -174,8 +241,15 @@ export async function checkAiCreditsAvailable(
   const usage = await getOrCreateUsage(organizationId, periodStart, periodEnd);
 
   if (usage.aiCredits >= limits.aiCredits) {
+    // Plan limit reached — check extra credits
+    const extra = await getExtraCredits(organizationId);
+
+    if (extra.aiCredits > 0) {
+      return { periodStart, periodEnd, usingExtraCredits: true as const };
+    }
+
     return null;
   }
 
-  return { periodStart, periodEnd };
+  return { periodStart, periodEnd, usingExtraCredits: false as const };
 }

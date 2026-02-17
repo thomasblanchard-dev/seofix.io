@@ -20,6 +20,7 @@ export type UsageMetric = {
   data: { date: string; usage: number }[];
   totalUsage: number;
   limit: number;
+  extraBalance?: number;
 };
 
 type UsageChartProps = {
@@ -73,10 +74,12 @@ export function UsageChart({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {metrics.map((metric) => {
           const Icon = METRIC_ICONS[metric.key];
+          const effectiveLimit = metric.limit + (metric.extraBalance ?? 0);
           const usagePercentage = Math.min(
             100,
-            metric.limit > 0 ? (metric.totalUsage / metric.limit) * 100 : 0,
+            effectiveLimit > 0 ? (metric.totalUsage / effectiveLimit) * 100 : 0,
           );
+          const hasExtras = (metric.extraBalance ?? 0) > 0;
 
           return (
             <Card key={metric.key}>
@@ -95,7 +98,9 @@ export function UsageChart({
                     variant="muted"
                     className="text-muted-foreground text-sm"
                   >
-                    / {metric.limit.toLocaleString()}
+                    / {metric.limit.toLocaleString()} (plan)
+                    {hasExtras &&
+                      ` + ${(metric.extraBalance ?? 0).toLocaleString()} extra`}
                   </Typography>
                 </div>
                 <Progress value={usagePercentage} />

@@ -90,9 +90,11 @@ model Organization {
   members          Member[]
   invitations      Invitation[]
   subscription     Subscription?
-  sites            Site[]
-  usage            OrganizationUsage[]
-  email            String?
+  sites                 Site[]
+  usage                 OrganizationUsage[]
+  extraCredits          OrganizationExtraCredits?
+  extraCreditPurchases  ExtraCreditPurchase[]
+  email                 String?
 
   @@unique([slug])
   @@map("organization")
