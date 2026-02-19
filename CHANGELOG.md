@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-02-19
+
+FIX: Fix e2e SEO features tests by adding real Stripe pro subscription for test org and fixing incorrect heading assertions
+
 ## 2026-02-17
 
 FEATURE: Add extra credits FAQ entry to landing page

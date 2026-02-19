@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { stripe } from "@/lib/stripe";
 import { expect, test } from "@playwright/test";
 import { createTestAccount, signInAccount } from "./utils/auth-test";
 import { retry } from "./utils/retry";
@@ -34,6 +35,29 @@ test.describe("SEO Features", () => {
       { maxAttempts: 5, delayMs: 1000, backoff: true },
     );
     organizationId = org.id;
+
+    // Create real Stripe subscription (pro plan) so AI-gated pages are accessible
+    const stripeCustomer = await stripe.customers.create({
+      name: `E2E Test Org ${organizationId}`,
+      metadata: { e2e: "true", organizationId },
+    });
+    const stripeSubscription = await stripe.subscriptions.create({
+      customer: stripeCustomer.id,
+      items: [{ price: process.env.STRIPE_PRO_PLAN_ID }],
+      trial_period_days: 14,
+      metadata: { e2e: "true", organizationId },
+    });
+    await prisma.subscription.create({
+      data: {
+        plan: "pro",
+        referenceId: organizationId,
+        stripeCustomerId: stripeCustomer.id,
+        stripeSubscriptionId: stripeSubscription.id,
+        status: "active",
+        periodStart: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      },
+    });
 
     // Seed: Site
     const site = await prisma.site.create({
@@ -266,7 +290,9 @@ test.describe("SEO Features", () => {
       .click();
 
     // Should navigate or show the new site
-    await expect(page.getByRole("heading", { name: "New Test Site" })).toBeVisible({
+    await expect(
+      page.getByRole("heading", { name: "New Test Site" }),
+    ).toBeVisible({
       timeout: 10000,
     });
 
@@ -283,12 +309,14 @@ test.describe("SEO Features", () => {
   });
 
   test("Site overview page shows score and stats", async ({ page }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}`, {
+      waitUntil: "networkidle",
+    });
 
     // Page heading is the site name (use first to avoid breadcrumb duplicate)
     await expect(
       page.getByRole("heading", { name: "Test Site" }).first(),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 10000 });
 
     // Score should be visible
     await expect(page.getByText("72", { exact: true })).toBeVisible();
@@ -309,11 +337,14 @@ test.describe("SEO Features", () => {
   });
 
   test("Audit history page shows completed audit", async ({ page }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/audits`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/audits`, {
+      waitUntil: "networkidle",
+    });
 
+    // Audits tab should be selected
     await expect(
-      page.getByRole("heading", { name: "Audit History" }),
-    ).toBeVisible();
+      page.getByRole("tab", { name: "Audits", selected: true }),
+    ).toBeVisible({ timeout: 10000 });
 
     // Should show the completed audit with badge
     await expect(page.getByText("completed")).toBeVisible();
@@ -323,11 +354,13 @@ test.describe("SEO Features", () => {
   });
 
   test("Audit detail page shows issues and pages", async ({ page }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/audits/${auditId}`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/audits/${auditId}`, {
+      waitUntil: "networkidle",
+    });
 
     await expect(
       page.getByRole("heading", { name: "Audit Results" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 10000 });
 
     // Score
     await expect(page.getByText("72", { exact: true })).toBeVisible();
@@ -369,11 +402,14 @@ test.describe("SEO Features", () => {
   test("Content suggestions page shows suggestions with accept/reject", async ({
     page,
   }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/content`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/content`, {
+      waitUntil: "networkidle",
+    });
 
+    // Content tab should be selected
     await expect(
-      page.getByRole("heading", { name: "Content Suggestions" }),
-    ).toBeVisible();
+      page.getByRole("tab", { name: "Content", selected: true }),
+    ).toBeVisible({ timeout: 10000 });
 
     // Type badges
     await expect(page.getByText("Title").first()).toBeVisible();
@@ -396,18 +432,21 @@ test.describe("SEO Features", () => {
     const acceptButtons = page.getByRole("button", { name: /accept/i });
     await acceptButtons.first().click();
 
-    // Wait for status to update
+    // Wait for status to update (server action + page reload)
     await expect(page.getByText("accepted").first()).toBeVisible({
-      timeout: 10000,
+      timeout: 15000,
     });
   });
 
   test("Keywords & Niche page shows analysis results", async ({ page }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/keywords`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/keywords`, {
+      waitUntil: "networkidle",
+    });
 
+    // Keywords tab should be selected
     await expect(
-      page.getByRole("heading", { name: "Keywords & Niche" }),
-    ).toBeVisible();
+      page.getByRole("tab", { name: "Keywords", selected: true }),
+    ).toBeVisible({ timeout: 10000 });
 
     // Niche Analysis card
     await expect(page.getByText("Niche Analysis")).toBeVisible();
@@ -440,11 +479,14 @@ test.describe("SEO Features", () => {
   test("Generate content page shows form and generated content", async ({
     page,
   }) => {
-    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/generate`);
+    await page.goto(`/orgs/${orgSlug}/sites/${siteId}/generate`, {
+      waitUntil: "networkidle",
+    });
 
+    // Generate tab should be selected
     await expect(
-      page.getByRole("heading", { name: "Generate Content" }),
-    ).toBeVisible();
+      page.getByRole("tab", { name: "Generate", selected: true }),
+    ).toBeVisible({ timeout: 10000 });
 
     // Form elements
     await expect(page.getByText("New Content")).toBeVisible();

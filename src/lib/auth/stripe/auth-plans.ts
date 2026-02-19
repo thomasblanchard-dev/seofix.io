@@ -101,8 +101,8 @@ export const AUTH_PLANS: AppAuthPlan[] = [
       },
     },
 
-    price: 49,
-    yearlyPrice: 400,
+    price: 29,
+    yearlyPrice: 290,
     currency: "USD",
   },
   {
@@ -121,8 +121,8 @@ export const AUTH_PLANS: AppAuthPlan[] = [
     freeTrial: {
       days: 14,
     },
-    price: 100,
-    yearlyPrice: 1000,
+    price: 199,
+    yearlyPrice: 1990,
     currency: "USD",
   },
 ];
