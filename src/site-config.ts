@@ -5,7 +5,7 @@ export const SiteConfig = {
   prodUrl: "https://seofix.io",
   appId: "seofix",
   domain: "seofix.io",
-  appIcon: "/images/icon.svg",
+  appIcon: "/images/icon.png",
   company: {
     name: "SEOFix",
     address: "Made with care by Thomas Blanchard",
