@@ -11,8 +11,8 @@ export const getServerUrl = () => {
   }
 
   // If we are in production, we return the production URL.
-  if (process.env.VERCEL_ENV === "production") {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.RAILWAY_ENVIRONMENT_NAME === "production") {
+    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`;
   }
 
   // If we are in "stage" environment, we return the staging URL.
