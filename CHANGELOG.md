@@ -2,6 +2,7 @@
 
 ## 2026-02-20
 
+FEATURE: Add Railway bucket file adapter with S3-compatible storage support
 FIX: Use upgradeOrgAction (Stripe Checkout) instead of customer portal redirect for users without a subscription on the plan page
 FIX: Redirect landing page pricing cards to org billing plan page with auto-upgrade via query params
 FEATURE: Add RootOrgProvider to hydrate org store globally for logged-in users outside org routes

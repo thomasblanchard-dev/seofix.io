@@ -2,7 +2,7 @@
 
 import { authAction, orgAction } from "@/lib/actions/safe-actions";
 import { ActionError } from "@/lib/errors/action-error";
-import { fileAdapter } from "@/lib/files/vercel-blob-adapter";
+import { fileAdapter } from "@/lib/files/railway-bucket-adapter";
 import { z } from "zod";
 
 const uploadImageSchema = z.object({

@@ -31,6 +31,8 @@
     "seed": "pnpm tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.994.0",
+    "@aws-sdk/s3-request-presigner": "^3.994.0",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/adapter-pg": "^7.4.0",
     "@prisma/client": "^7.4.0",
@@ -107,6 +109,7 @@
     "tailwindcss-animate": "^1.0.7",
     "tslog": "^4.10.2",
     "up-fetch": "^2.5.1",
+    "uploadthing": "^7.7.4",
     "zod": "^4.3.6",
     "zustand": "^5.0.11"
   },
