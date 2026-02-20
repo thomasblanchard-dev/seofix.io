@@ -85,22 +85,6 @@ export const AUTH_PLANS: AppAuthPlan[] = [
       crawlPages: 500,
       aiCredits: 100,
     },
-    freeTrial: {
-      days: 14,
-      onTrialStart: async (subscription) => {
-        // Send a welcome email to the user
-        logger.debug(`Welcome email sent to ${subscription}`);
-      },
-      onTrialExpired: async (subscription) => {
-        // Handle trial expiration
-        logger.debug(`Trial expired for ${subscription}`);
-      },
-      onTrialEnd: async (subscription) => {
-        // Handle trial end
-        logger.debug(`Trial ended for ${subscription}`);
-      },
-    },
-
     price: 29,
     yearlyPrice: 290,
     currency: "USD",
@@ -117,9 +101,6 @@ export const AUTH_PLANS: AppAuthPlan[] = [
       members: 100,
       crawlPages: 5000,
       aiCredits: 1000,
-    },
-    freeTrial: {
-      days: 14,
     },
     price: 199,
     yearlyPrice: 1990,
