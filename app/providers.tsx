@@ -3,6 +3,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { DialogManagerRenderer } from "@/features/dialog-manager/dialog-manager-renderer";
 import { GlobalDialogLazy } from "@/features/global-dialog/global-dialog-lazy";
+import { RootOrgProvider } from "@/features/organization/root-org-provider";
 import {
   isServer,
   QueryClient,
@@ -41,6 +42,7 @@ export const Providers = ({ children }: PropsWithChildren) => {
         <Toaster />
         <DialogManagerRenderer />
         <GlobalDialogLazy />
+        <RootOrgProvider />
         {children}
         {process.env.NODE_ENV === "development" && (
           <ReactQueryDevtools initialIsOpen={false} />

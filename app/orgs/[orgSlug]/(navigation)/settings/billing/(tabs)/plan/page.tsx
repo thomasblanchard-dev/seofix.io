@@ -62,6 +62,8 @@ async function BillingPlanPage() {
     AUTH_PLANS.find((p) => p.name === currentPlanName) ?? AUTH_PLANS[0];
   const currentPrice = currentPlan.price;
 
+  const hasSubscription = Boolean(org.subscription);
+
   const otherPlans = AUTH_PLANS.filter(
     (plan) => !plan.isHidden && plan.name !== currentPlanName,
   );
@@ -132,7 +134,13 @@ async function BillingPlanPage() {
                   price={`$${plan.price}`}
                   period="month"
                   features={features}
-                  action={<PlanCardAction label={ctaLabel} />}
+                  action={
+                    <PlanCardAction
+                      label={ctaLabel}
+                      planName={plan.name}
+                      hasSubscription={hasSubscription}
+                    />
+                  }
                   className={
                     plan.isPopular ? "border-primary shadow-md" : undefined
                   }

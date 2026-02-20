@@ -17,10 +17,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useCurrentOrg } from "@/hooks/use-current-org";
 import { Clock } from "lucide-react";
-import { useAction } from "next-safe-action/hooks";
-import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { LoadingButton } from "../form/submit-button";
-import { upgradeOrgAction } from "./plans.action";
 
 export function PricingCard({
   plan,
@@ -29,19 +27,8 @@ export function PricingCard({
   plan: AppAuthPlan;
   isYearly?: boolean;
 }) {
-  // Get the active organization
   const activeOrg = useCurrentOrg();
-
-  const { execute: upgradeOrg, isPending } = useAction(upgradeOrgAction, {
-    onSuccess: (result) => {
-      if (result.data.url) {
-        window.location.href = result.data.url;
-      }
-    },
-    onError: (error) => {
-      toast.error(error.error.serverError ?? "Failed to upgrade plan");
-    },
-  });
+  const router = useRouter();
 
   // Calculate pricing details
   const monthlyPrice = plan.price;
@@ -177,7 +164,6 @@ export function PricingCard({
 
       <CardFooter className="pt-6 pb-8">
         <LoadingButton
-          loading={isPending}
           size="lg"
           className={cn(
             "w-full text-base font-medium",
@@ -185,15 +171,12 @@ export function PricingCard({
           )}
           onClick={() => {
             if (!activeOrg) {
-              toast.error("No active organization");
+              router.push("/auth/signin");
               return;
             }
-            upgradeOrg({
-              plan: plan.name,
-              annual: isYearly,
-              successUrl: `/orgs/${activeOrg.slug}/settings/billing/success`,
-              cancelUrl: `/orgs/${activeOrg.slug}/settings/billing`,
-            });
+            router.push(
+              `/orgs/${activeOrg.slug}/settings/billing/plan`,
+            );
           }}
         >
           {plan.price === 0
